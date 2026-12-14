@@ -184,6 +184,19 @@
     AD.cache.pedidos = (AD.cache.pedidos || []).map(x => x.id === id ? row : x); bump();
     return row;
   };
+  // Borra un pedido como si nunca hubiera existido: si no estaba cancelado devuelve el stock,
+  // y si usó un cupón le descuenta ese uso.
+  AD.borrarPedido = async id => {
+    const p = (AD.cache.pedidos || []).find(x => x.id === id);
+    if (!p) return;
+    ok(await sb.from('pedidos').delete().eq('id', id), 'No se pudo borrar el pedido.');
+    if (p.estado !== 'cancelado') await AD.devolverStock(p.items);
+    if (p.cupon) {
+      const c = ok(await sb.from('cupones').select('codigo,usos').eq('codigo', p.cupon).maybeSingle());
+      if (c && c.usos > 0) { await sb.from('cupones').update({ usos: c.usos - 1 }).eq('codigo', c.codigo); if (AD.cache.cupones) await AD.cargarCupones(); }
+    }
+    AD.cache.pedidos = (AD.cache.pedidos || []).filter(x => x.id !== id); bump();
+  };
   AD.devolverStock = async items => {
     const suma = {};
     (items || []).forEach(l => { const q = l.cantidad || 1; (l.tipo === 'pack' ? (l.items || []) : [l.id]).forEach(id => { suma[id] = (suma[id] || 0) + q; }); });
@@ -212,8 +225,8 @@
     if (file.size > 5 * 1024 * 1024) throw fail({ message: '' }, 'La foto pesa más de 5 MB. Achicala y probá de nuevo.');
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
     const path = (carpeta || 'varios') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-    ok(await sb.storage.from('fotos').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type }), 'No se pudo subir la foto.');
-    return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;
+    ok(await sb.storage.from('alve-fotos').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type }), 'No se pudo subir la foto.');
+    return sb.storage.from('alve-fotos').getPublicUrl(path).data.publicUrl;
   };
   AD.elegirFoto = carpeta => new Promise((resolve, reject) => {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
