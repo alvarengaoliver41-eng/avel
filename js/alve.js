@@ -40,7 +40,7 @@
     sections: [['Comprá por tu necesidad', 'on', 'needs'], ['Más vendidos', 'on', 'best'], ['Por qué alve', 'on', 'trust'], ['Test de piel', 'on', 'test'], ['Rutinas armadas', 'on', 'packs'], ['Reseñas reales', 'on', 'reviews']].map(([t, vis, id]) => ({ t, vis, id })),
     needsTitle: '¿Qué querés mejorar?', needs: [['Poros', 'Más finos y limpios.'], ['Manchas', 'Tono más parejo.'], ['Hidratación', 'Piel jugosa, sin brillo.'], ['Acné', 'Menos granitos, más calma.'], ['Glow', 'Luz natural y firmeza.']].map(([t, d]) => ({ t, d, foto: '' })),
     bestTitle: 'Lo que más se llevan.', bestMode: 'Automático por ventas', best: [],
-    testOn: true, testTitle: 'Tu rutina ideal en 3 preguntas.', testCta: 'Agregar rutina completa',
+    testOn: true, testTitle: 'Tu rutina ideal, armada con IA.', testCta: 'Agregar rutina completa',
     trustTitle: 'Comprá tranquila.', trust: [['100% originales.', 'Trabajamos solo con los únicos distribuidores autorizados. Cada producto llega sellado, con lote y vencimiento visibles.'], ['Así llega tu pedido.', 'Lo enviamos con la transportadora que vos elijas y te pasamos el seguimiento por WhatsApp. Pagás por transferencia, antes del envío.'], ['Te ayudamos a elegir.', '¿Dudás entre dos productos? Escribinos por WhatsApp y te responde una persona, no un bot.']].map(([t, d]) => ({ t, d })),
     revTitle: 'Lo que cuentan nuestras clientas.', reviews: [],
     pSkinCheck: true, pPack: true, pReview: true, pRoutine: true,
@@ -313,6 +313,59 @@
     throw fail({ message: '' }, espera ? 'La IA gratis está ocupada. Esperá ' + espera + ' segundos y tocá de nuevo.' : 'La IA no respondió. Probá de nuevo en un minuto.');
   };
 
+  // ───────── test de piel con IA (tienda pública) ─────────
+  // Cruza las respuestas con el catálogo real y arma la rutina solo con productos de la tienda.
+  // Devuelve { titulo, diagnostico, items: [{ id, cuando, porQue }], consejos: [], aviso } o lanza error.
+  const TEST_SYS = 'Sos la asesora de skincare coreano de alve, una tienda online de Paraguay. Armás rutinas personalizadas usando SOLO los productos del catálogo que te pasan.\n' +
+    'Voz: español de Paraguay con voseo (tu piel, usalo, aplicá), cálida, clara y concreta. Sin exclamaciones ni emojis. No diagnostiques enfermedades ni prometas curar: si algo suena a problema médico, sugerí consultar con una dermatóloga.\n' +
+    'Reglas para la rutina:\n' +
+    '- Usá solo ids que estén en el catálogo, copiados exactos. Nunca inventes productos.\n' +
+    '- Elegí la cantidad de productos que pide la clienta (o menos si el catálogo no alcanza), como máximo uno por paso, ordenados por paso (1 Limpieza, 2 Tónico, 3 Sérum, 4 Crema, 5 Protector).\n' +
+    '- Si hay protector solar en el catálogo, incluilo siempre (va de mañana).\n' +
+    '- Elegí según el tipo de piel, la sensibilidad, lo que quiere mejorar y los ingredientes de cada producto. Entre dos que sirvan igual, preferí el que tiene stock, pero completá la cantidad de pasos pedida aunque alguno esté sin stock.\n' +
+    '- En los textos nunca menciones el stock, el catálogo, la tienda ni productos que no elegiste: hablale solo de su piel y de su rutina.\n' +
+    '- Si la piel es sensible, evitá ácidos fuertes o activos irritantes y explicá cómo introducir los productos.\n' +
+    '- En por_que nombrá el ingrediente clave del producto y qué le hace a SU piel, en una frase.\n' +
+    'Respondé SOLO con un objeto JSON válido, sin texto antes ni después:\n' +
+    '{"titulo":"máximo 60 caracteres, ej. Piel mixta y sensible, foco en poros","diagnostico":"2 o 3 frases en segunda persona sobre qué necesita su piel y cómo la va a ayudar la rutina",' +
+    '"rutina":[{"id":"id del catálogo","cuando":"Mañana" o "Noche" o "Mañana y noche","por_que":"una frase"}],"consejos":["2 o 3 consejos cortos y prácticos"],"aviso":"una precaución importante o vacío"}';
+  A.testPiel = async (respuestas, productos) => {
+    const cat = (productos || []).filter(p => p.activo !== false).map(p => {
+      const d = p.detalle || {};
+      return {
+        id: p.id, producto: p.brand + ' ' + p.name, paso: p.step + ' ' + p.stepName, para_piel: (p.skin || []).join(', ') || 'Todas',
+        mejora: (p.needs || []).map(A.needLabel).join(', '), que_hace: String(d.que || p.short || '').slice(0, 220),
+        ingredientes: (d.ing || []).map(x => Array.isArray(x) ? x[0] : x).filter(Boolean).join(', ').slice(0, 160),
+        precio: p.price, stock: p.stock > 0 ? 'sí' : 'sin stock'
+      };
+    });
+    if (cat.length < 2) throw new Error('catalogo');
+    const user = 'Respuestas de la clienta:\n' + respuestas.map(r => '- ' + r[0] + ': ' + r[1]).join('\n') + '\n\nCatálogo de alve (JSON):\n' + JSON.stringify(cat);
+    const body = { model: 'openai', messages: [{ role: 'system', content: TEST_SYS }, { role: 'user', content: user.slice(0, 14000) }], response_format: { type: 'json_object' } };
+    const pedir = async () => {
+      const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.ok) { const j = await r.json(); return j.choices[0].message.content; }
+      const e = new Error('ia ' + r.status); e.espera = parseInt(r.headers.get('Retry-After'), 10) || 45; throw e;
+    };
+    let txt;
+    try { txt = await pedir(); }
+    catch (e) { if (e.espera && e.espera <= 25) { await dormir(e.espera * 1000 + 800); txt = await pedir(); } else throw e; }
+    const s = String(txt || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+    const r = JSON.parse(s.slice(a, b + 1));
+    const ids = new Set(cat.map(p => p.id)), vistos = new Set();
+    const items = (Array.isArray(r.rutina) ? r.rutina : []).filter(x => x && ids.has(x.id) && !vistos.has(x.id) && vistos.add(x.id))
+      .map(x => ({ id: x.id, cuando: iaTxt(x.cuando, 20), porQue: iaTxt(x.por_que, 220) })).slice(0, 6)
+      .sort((x, y) => ((productos.find(p => p.id === x.id) || {}).step || 0) - ((productos.find(p => p.id === y.id) || {}).step || 0));
+    if (items.length < 2) throw new Error('rutina');
+    // Saca las frases que le hablan a la clienta del stock o del catálogo.
+    const INTERNO = /cat[aá]logo|stock|disponib|en la tienda|no (hay|ofrece|tenemos|encontr)|sin opciones|opciones adecuadas/i;
+    const limpio = (t, max) => iaTxt(t, 900).split(/(?<=\.)\s+/).filter(f => f && !INTERNO.test(f)).join(' ').slice(0, max);
+    return {
+      titulo: iaTxt(r.titulo, 70), diagnostico: limpio(r.diagnostico, 500), items: items.map(x => ({ ...x, porQue: limpio(x.porQue, 220) })),
+      consejos: (Array.isArray(r.consejos) ? r.consejos : []).map(x => limpio(x, 200)).filter(Boolean).slice(0, 3), aviso: limpio(r.aviso, 240)
+    };
+  };
+
   // Medidas ideales de las fotos según dónde se usan.
   AD.MEDIDAS = { productos: [1200, 1200, 'cuadrada (1:1)'], packs: [1200, 900, 'horizontal (4:3)'], tienda: [1200, 1200, 'cuadrada (1:1)'] };
   const medir = file => new Promise(res => {
@@ -337,6 +390,35 @@
     const path = (carpeta || 'varios') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
     ok(await sb.storage.from('alve-fotos').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type }), 'No se pudo subir la foto.');
     return sb.storage.from('alve-fotos').getPublicUrl(path).data.publicUrl;
+  };
+  // Foto pegada (captura o «Copiar imagen»): si pesa más de 5 MB o es enorme, la pasa a JPG de 2000 px como máximo.
+  AD.prepararFoto = async file => {
+    if (!file || !/^image\//.test(file.type)) return file;
+    const d = await medir(file);
+    if (!d || (file.size <= 5 * 1024 * 1024 && Math.max(d[0], d[1]) <= 3000)) return file;
+    const k = Math.min(1, 2000 / Math.max(d[0], d[1])), w = Math.round(d[0] * k), h = Math.round(d[1] * k);
+    const u = URL.createObjectURL(file), im = new Image();
+    await new Promise((r, x) => { im.onload = r; im.onerror = x; im.src = u; });
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+    URL.revokeObjectURL(u);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    return b ? new File([b], 'pegada.jpg', { type: 'image/jpeg' }) : file;
+  };
+  AD.subirPegada = async (file, carpeta) => {
+    const f = await AD.prepararFoto(file), aviso = await AD.avisoMedida(f, carpeta).catch(() => '');
+    return { url: await AD.subirFoto(f, carpeta), aviso };
+  };
+  // Lee una imagen del portapapeles con el botón «Pegar» (sirve en el celular). Devuelve null si no hay imagen.
+  AD.leerPortapapeles = async () => {
+    if (!navigator.clipboard || !navigator.clipboard.read) throw fail({ message: '' }, 'Este navegador no deja leer el portapapeles con un botón. Copiá la foto y apretá Ctrl+V (o ⌘+V en Mac) con el producto abierto.');
+    let items;
+    try { items = await navigator.clipboard.read(); } catch (e) { throw fail(e, 'No me dejaste leer el portapapeles. Permitilo o apretá Ctrl+V (⌘+V en Mac).'); }
+    for (const it of items) {
+      const t = it.types.find(x => /^image\//.test(x));
+      if (t) { const b = await it.getType(t); return new File([b], 'pegada.' + (t.split('/')[1] || 'png'), { type: t }); }
+    }
+    return null;
   };
   AD.elegirFoto = carpeta => new Promise((resolve, reject) => {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';

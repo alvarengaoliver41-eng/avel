@@ -52,7 +52,7 @@
 <button onClick="{{ goTest }}" style="display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:200px;padding:20px;border:0;border-radius:24px;background:var(--alve-ciruela);color:var(--alve-leche-rosada);text-align:left;cursor:pointer">
 <span style="font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--alve-rosa-glow)">¿NO SABÉS POR DÓNDE EMPEZAR?</span>
 <span style="font-family:var(--font-display);font-size:26px;line-height:1.05;font-weight:500;letter-spacing:-0.02em">Hacé el test de piel.</span>
-<span style="display:flex;align-items:center;gap:8px;font-size:14px">3 preguntas · 1 minuto<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px">6 preguntas · con IA<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
 </button>
 </sc-if>
 </div>
@@ -110,11 +110,11 @@
 <div style="background:var(--alve-ciruela);color:var(--alve-leche-rosada);border-radius:32px;padding:clamp(28px,5cqw,72px);display:flex;flex-wrap:wrap;gap:clamp(32px,4cqw,72px)">
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
 <span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-rosa-glow)">TEST DE PIEL · 1 MINUTO</span>
-<h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4cqw,60px);line-height:1;letter-spacing:-0.025em;margin:0;text-wrap:balance">{{ c.testTitle }}</h2>
-<p style="font-size:16px;line-height:1.6;margin:0;max-width:380px">Sin registrarte. Al final te mostramos qué usar, en qué orden y cuánto sale.</p>
+<h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4cqw,60px);line-height:1;letter-spacing:-0.025em;margin:0;text-wrap:balance">{{ testTitle }}</h2>
+<p style="font-size:16px;line-height:1.6;margin:0;max-width:380px">Sin registrarte. Una IA cruza tus respuestas con los ingredientes de los productos que tenemos y te arma la rutina: qué usar, en qué orden y por qué.</p>
 <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;margin-top:8px">
 <span style="font-size:13px;color:var(--alve-rosa-glow)">{{ quizProgress }}</span>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><sc-for list="{{ quizBars }}" as="b" hint-placeholder-count="3"><span style="height:4px;border-radius:999px;background:{{ b.bg }}"></span></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat({{ quizN }},1fr);gap:6px"><sc-for list="{{ quizBars }}" as="b" hint-placeholder-count="3"><span style="height:4px;border-radius:999px;background:{{ b.bg }}"></span></sc-for></div>
 </div>
 </div>
 <div style="flex:1.4 1 320px;display:flex;flex-direction:column;gap:18px;min-width:0">
@@ -127,18 +127,27 @@
 </div>
 <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button onClick="{{ quizBack }}" style="align-self:flex-start;display:flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:var(--alve-leche-rosada);font-size:14px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"></path></svg>Pregunta anterior</button></sc-if>
 </sc-if>
+<sc-if value="{{ quizLoading }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:var(--alve-leche-rosada);color:var(--alve-ciruela);border-radius:24px;padding:clamp(24px,3cqw,40px);display:flex;flex-direction:column;gap:14px">
+<span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">ANALIZANDO TU PIEL</span>
+<h3 style="font-family:var(--font-display);font-weight:500;font-size:clamp(24px,2.2cqw,30px);letter-spacing:-0.02em;line-height:1.15;margin:0">{{ loadingText }}</h3>
+<div style="height:6px;border-radius:999px;background:var(--alve-linea);overflow:hidden"><div class="tp-bar" style="height:100%;width:40%;border-radius:999px;background:var(--alve-rosa-glow)"></div></div>
+<p style="font-size:14px;line-height:1.5;margin:0;color:var(--alve-gris-ciruela)">Revisamos los ingredientes de cada producto de la tienda para elegir los que le sirven a tu piel. Tarda unos segundos.</p>
+<style>@keyframes tp-mov{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}.tp-bar{animation:tp-mov 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.tp-bar{animation:none;width:100%!important;opacity:.6}}</style>
+</div>
+</sc-if>
 <sc-if value="{{ quizDone }}" hint-placeholder-val="{{ false }}">
 <div style="background:var(--alve-leche-rosada);color:var(--alve-ciruela);border-radius:24px;padding:clamp(20px,2.4cqw,32px);display:flex;flex-direction:column;gap:16px">
-<div><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">TU RUTINA RECOMENDADA</span><h3 style="font-family:var(--font-display);font-weight:500;font-size:clamp(26px,2.4cqw,34px);letter-spacing:-0.02em;line-height:1.1;margin:6px 0 0">{{ result.title }}</h3><p style="font-size:15px;line-height:1.55;color:var(--alve-gris-ciruela);margin:8px 0 0">{{ result.why }}</p></div>
+<div><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">TU RUTINA RECOMENDADA</span><h3 style="font-family:var(--font-display);font-weight:500;font-size:clamp(26px,2.4cqw,34px);letter-spacing:-0.02em;line-height:1.1;margin:6px 0 0">{{ result.title }}</h3><p style="font-size:15px;line-height:1.55;color:var(--alve-gris-ciruela);margin:8px 0 0">{{ result.why }}</p><sc-if value="{{ result.byAi }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;margin-top:10px;height:26px;padding:0 10px;border-radius:999px;background:var(--alve-rosa-glow);font-size:12px;font-weight:500;align-items:center">Armada con IA según tus respuestas</span></sc-if></div>
 <div style="display:flex;flex-direction:column">
 <sc-for list="{{ result.items }}" as="r" hint-placeholder-count="3">
-<button onClick="{{ r.open }}" style="display:flex;align-items:center;gap:14px;padding:12px 0;border:0;border-top:1px solid var(--alve-linea);background:none;text-align:left;cursor:pointer;color:var(--alve-ciruela)">
+<button onClick="{{ r.open }}" style="display:flex;align-items:flex-start;gap:14px;padding:12px 0;border:0;border-top:1px solid var(--alve-linea);background:none;text-align:left;cursor:pointer;color:var(--alve-ciruela)">
 <span style="width:32px;height:32px;flex:none;border-radius:999px;background:var(--alve-rosa-glow);display:grid;place-items:center;font-size:14px;font-weight:600">{{ r.n }}</span>
-<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:12px;color:var(--alve-gris-ciruela)">{{ r.step }}</span><span style="font-size:15px;font-weight:500;line-height:1.35">{{ r.name }}</span></span>
-<span style="font-size:15px;font-weight:500;white-space:nowrap">{{ r.price }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--alve-gris-ciruela)">{{ r.step }}</span><span style="font-size:15px;font-weight:500;line-height:1.35">{{ r.name }} <span style="font-weight:600;white-space:nowrap">· {{ r.price }}</span></span><sc-if value="{{ r.hasWhy }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;line-height:1.45;color:var(--alve-gris-ciruela)">{{ r.why }}</span></sc-if></span>
 </button>
 </sc-for>
 </div>
+<sc-if value="{{ result.hasTips }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:#FFFFFF"><span style="font-size:12px;font-weight:600;letter-spacing:.12em">CONSEJOS PARA VOS</span><sc-for list="{{ result.tips }}" as="t" hint-placeholder-count="2"><span style="display:flex;gap:8px;font-size:14px;line-height:1.5"><span style="color:#C0475E;flex:none">•</span>{{ t.t }}</span></sc-for></div></sc-if>
 <sc-if value="{{ result.hasNote }}" hint-placeholder-val="{{ false }}"><p style="font-size:14px;line-height:1.5;margin:0;padding:12px 16px;border-radius:16px;background:var(--alve-menta)">{{ result.note }}</p></sc-if>
 <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px solid var(--alve-linea)"><span style="font-size:15px">Total rutina · {{ result.count }} productos</span><span style="font-family:var(--font-display);font-size:30px;font-weight:500;letter-spacing:-0.02em">{{ result.total }}</span></div>
 <x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="{{ result.btnVariant }}" size="lg" dc-props="{{ wide }}" onClick="{{ addRoutine }}" hint-size="100%,60px">{{ result.btnLabel }}</x-import>
@@ -201,8 +210,25 @@ const SKINS = [
   { k: 'grasa', label: 'Brilla en todo el rostro', hint: 'Piel grasa', name: 'Piel grasa', P: 'Grasa' },
   { k: 'mixta', label: 'Brilla solo en la zona T', hint: 'Frente, nariz y mentón', name: 'Piel mixta', P: 'Mixta' },
   { k: 'seca', label: 'Se siente tirante o áspera', hint: 'Piel seca', name: 'Piel seca', P: 'Seca' },
-  { k: 'sensible', label: 'Se enrojece o pica fácil', hint: 'Piel sensible', name: 'Piel sensible', P: 'Sensible' }
+  { k: 'normal', label: 'Cómoda casi todo el día', hint: 'Ni brilla ni tira', name: 'Piel normal', P: 'Normal' }
 ];
+const SENS = [
+  { k: 'no', label: 'Casi nunca', hint: 'Tolera bien casi todo' },
+  { k: 'aveces', label: 'A veces', hint: 'Con algunos productos nuevos' },
+  { k: 'si', label: 'Seguido', hint: 'Se enrojece, arde o pica fácil' }
+];
+const EXTRA = [
+  { k: 'lineas', label: 'Líneas finas', hint: 'Primeras arrugas o falta de firmeza' },
+  { k: 'rojeces', label: 'Rojeces', hint: 'Zonas rojas que no se van' },
+  { k: 'textura', label: 'Textura irregular', hint: 'Piel áspera o granitos chiquitos' },
+  { k: 'ojeras', label: 'Ojeras o cansancio', hint: 'Mirada apagada' },
+  { k: 'nada', label: 'Nada más', hint: 'Solo lo anterior' }
+];
+const EDAD = [
+  { k: '-25', label: 'Menos de 25', hint: '' }, { k: '25-35', label: 'De 25 a 35', hint: '' },
+  { k: '35-45', label: 'De 35 a 45', hint: '' }, { k: '45+', label: 'Más de 45', hint: '' }
+];
+const LOADING = ['Leyendo tus respuestas…', 'Revisando los ingredientes de cada producto…', 'Armando tu rutina…'];
 const NEED_DESC = { poros: 'Más finos y limpios.', manchas: 'Tono más parejo.', hidratacion: 'Piel jugosa, sin brillo.', acne: 'Menos granitos, más calma.', glow: 'Luz natural y firmeza.' };
 const WHY = {
   poros: 'Una limpieza suave, un activo que trabaja el poro y protector para que no se marquen más con el sol.',
@@ -214,7 +240,7 @@ const WHY = {
 const TRUST_LINKS = [['Cómo verificar un original', 'original'], ['Cómo comprar', 'comprar'], ['Escribinos por WhatsApp', 'wa']];
 
 class Component extends DCLogic {
-  state = { need: null, q: 0, a: {}, routineAdded: false };
+  state = { need: null, q: 0, a: {}, routineAdded: false, phase: 'quiz', ia: null, li: 0 };
   needsRef = React.createRef(); gridRef = React.createRef(); testRef = React.createRef();
   packsRef = React.createRef(); trustRef = React.createRef(); reviewsRef = React.createRef();
 
@@ -243,8 +269,8 @@ class Component extends DCLogic {
 
   routine() {
     const P = this.props.products || [];
-    const { skin, need, len } = this.state.a;
-    const skinP = (SKINS.find(x => x.k === skin) || {}).P;
+    const { skin, sens, need, len } = this.state.a;
+    const skinP = sens === 'si' ? 'Sensible' : (SKINS.find(x => x.k === skin) || {}).P;
     const fits = p => !skinP || !p.skin.length || p.skin.includes('Todas') || p.skin.includes(skinP);
     const pick = (fn) => this.best(P.filter(p => fn(p) && fits(p))) || this.best(P.filter(fn));
     const key = pick(p => p.needs.includes(need) && p.step >= 2 && p.step <= 4) || pick(p => p.needs.includes(need));
@@ -252,13 +278,28 @@ class Component extends DCLogic {
     const sun = pick(p => p.step === 5);
     let list = [clean, key, sun];
     if (len === 5) {
-      const toner = pick(p => p.step === 2 && (!key || p.id !== key.id) && (skin === 'sensible' || need === 'acne' ? p.needs.includes('acne') || p.skin.includes('Sensible') : true)) || pick(p => p.step === 2 && (!key || p.id !== key.id));
+      const toner = pick(p => p.step === 2 && (!key || p.id !== key.id) && (sens === 'si' || need === 'acne' ? p.needs.includes('acne') || p.skin.includes('Sensible') : true)) || pick(p => p.step === 2 && (!key || p.id !== key.id));
       const fourth = pick(p => p.step === 4 && (!key || p.id !== key.id)) || pick(p => p.step === 3 && (!key || p.id !== key.id));
       list = [clean, toner, key, fourth, sun];
     }
     const ids = list.filter(Boolean).sort((a, b) => a.step - b.step).map(p => p.id);
     return ids.filter((v, i) => ids.indexOf(v) === i);
   }
+
+  // Arma la rutina con IA; si la IA no responde, usa la regla fija (routine()).
+  async armar(QS) {
+    const a = this.state.a, P = this.props.products || [];
+    const lbl = (q, k) => { const o = (q.options || []).find(x => x.k === k); return o ? o.label + (o.hint ? ' (' + o.hint + ')' : '') : String(k); };
+    const resp = QS.map(q => [q.title, lbl(q, a[q.key])]);
+    this.setState({ phase: 'loading', ia: null, li: 0 });
+    clearInterval(this._li); this._li = setInterval(() => this.setState(st => ({ li: Math.min(LOADING.length - 1, st.li + 1) })), 3500);
+    let ia = null;
+    try { ia = await ALVE.testPiel(resp, P); } catch (e) { ia = null; }
+    clearInterval(this._li);
+    if (this.state.phase !== 'loading') return;
+    this.setState({ phase: 'done', ia });
+  }
+  componentWillUnmount() { clearInterval(this._li); }
 
   renderVals() {
     const P = this.props.products || [];
@@ -309,37 +350,47 @@ class Component extends DCLogic {
     if (!needs.length) sv.needs = 'none';
     const QS = [
       { title: '¿Cómo se siente tu piel a media tarde?', key: 'skin', options: SKINS },
+      { title: '¿Tu piel se irrita fácil?', key: 'sens', options: SENS },
       { title: '¿Qué querés mejorar primero?', key: 'need', options: needs.map(n => ({ k: n.k, label: n.label, hint: n.desc })) },
+      { title: '¿Algo más que te moleste?', key: 'extra', options: EXTRA },
+      { title: '¿Qué edad tenés?', key: 'edad', options: EDAD },
       { title: '¿Cuánto tiempo le querés dedicar?', key: 'len', options: [{ k: 3, label: 'Lo justo · 3 pasos', hint: 'Mañana y noche, rápido' }, { k: 5, label: 'Me encanta · 5 pasos', hint: 'La rutina coreana completa' }] }
     ];
-    const done = s.q >= 3;
-    const cq = QS[Math.min(s.q, 2)];
+    const NQ = QS.length;
+    const done = s.phase === 'done', loading = s.phase === 'loading';
+    const cq = QS[Math.min(s.q, NQ - 1)];
     const q = {
       title: cq.title,
       options: cq.options.map(o => {
         const on = s.a[cq.key] === o.k;
-        return { key: String(o.k), label: o.label, hint: o.hint, bg: on ? '#E79AB0' : 'transparent', fg: on ? '#2B1E2C' : '#F6EFF0', border: on ? '#E79AB0' : 'rgba(246,239,240,0.28)', pick: () => this.setState(st => ({ a: { ...st.a, [cq.key]: o.k }, q: st.q + 1, routineAdded: false })) };
+        return { key: String(o.k), label: o.label, hint: o.hint, bg: on ? '#E79AB0' : 'transparent', fg: on ? '#2B1E2C' : '#F6EFF0', border: on ? '#E79AB0' : 'rgba(246,239,240,0.28)', pick: () => { const last = s.q >= NQ - 1; this.setState(st => ({ a: { ...st.a, [cq.key]: o.k }, q: last ? st.q : st.q + 1, routineAdded: false }), () => { if (last) this.armar(QS); }); } };
       })
     };
     let result = { items: [] };
     if (done) {
-      const ids = this.routine();
-      const items = ids.map((id, i) => { const p = byId(id); return { key: id, n: i + 1, step: 'Paso ' + (i + 1) + ' · ' + p.stepName, name: p.brand + ' ' + p.name, price: fmt(p.price), open: () => onOpen(id) }; });
+      const ia = s.ia;
+      const ids = ia ? ia.items.map(x => x.id).filter(id => byId(id)) : this.routine();
+      const info = id => (ia && ia.items.find(x => x.id === id)) || {};
+      const items = ids.map((id, i) => { const p = byId(id), x = info(id); return { key: id, n: i + 1, step: (ia ? p.stepName + (x.cuando ? ' · ' + x.cuando : '') : 'Paso ' + (i + 1) + ' · ' + p.stepName) + (p.stock > 0 ? '' : ' · sin stock'), name: p.brand + ' ' + p.name, why: x.porQue || '', hasWhy: !!x.porQue, price: fmt(p.price), open: () => onOpen(id) }; });
       const total = ids.reduce((a, id) => a + (byId(id).price || 0), 0);
       const avail = ids.filter(id => byId(id).stock > 0);
       const allIn = avail.length > 0 && avail.every(id => inCart[id]);
       const sk = SKINS.find(x => x.k === s.a.skin) || SKINS[0];
+      const sensible = s.a.sens === 'si';
+      const tips = ia ? ia.consejos : [];
+      const note = ia && ia.aviso ? ia.aviso : sensible ? 'Como tu piel es sensible, sumá un producto nuevo por semana y probalo primero en una zona chica.' : '';
       result = {
-        title: sk.name + ', foco en ' + (ALVE.needLabel(s.a.need) || '').toLowerCase() + '.',
-        why: WHY[s.a.need] || '', items, total: fmt(total), count: ids.length,
-        hasNote: s.a.skin === 'sensible', note: 'Como tu piel es sensible, sumá un producto nuevo por semana y probalo primero en una zona chica.',
+        title: ia && ia.titulo ? ia.titulo : (sensible ? sk.name + ' y sensible' : sk.name) + ', foco en ' + (ALVE.needLabel(s.a.need) || '').toLowerCase() + '.',
+        why: ia && ia.diagnostico ? ia.diagnostico : (WHY[s.a.need] || ''), byAi: !!ia, items, total: fmt(total), count: ids.length,
+        tips: tips.map((t, i) => ({ key: i, t })), hasTips: tips.length > 0,
+        hasNote: !!note, note,
         btnLabel: allIn || s.routineAdded ? 'Rutina agregada' : (c.testCta || 'Agregar rutina completa'), btnVariant: allIn || s.routineAdded ? 'secondary' : 'glow'
       };
     }
     const trustCfg = Array.isArray(c.trust) && c.trust.length ? c.trust : ALVE.DEF.trust;
     const bgs = ['var(--alve-rosa-glow)', 'var(--alve-menta)', 'var(--alve-leche-rosada)'];
     return {
-      c, sv, so,
+      c, sv, so, testTitle: !c.testTitle || /3 preguntas/.test(c.testTitle) ? 'Tu rutina ideal, armada con IA.' : c.testTitle,
       heroPhoto: c.heroPhoto || (hero && hero.foto) || '', heroAlt: hero ? hero.brand + ' ' + hero.name : '', hasHero: !!hero,
       wide: { style: { width: '100%' } },
       heroBtn: this.props.isMobile ? { style: { width: '100%' } } : {},
@@ -354,13 +405,13 @@ class Component extends DCLogic {
       chips, grid: list.map(pv),
       gridEmpty: !list.length, gridEmptyText: P.length ? 'Todavía no tenemos productos para esto. Escribinos y te recomendamos qué usar.' : 'Estamos cargando los productos. Volvé en un ratito o escribinos por WhatsApp.',
       trust: trustCfg.slice(0, 3).map((t, i) => ({ key: i, title: t.t, text: t.d, bg: bgs[i], i0: i === 0, i1: i === 1, i2: i === 2, link: TRUST_LINKS[i][0], hasLink: TRUST_LINKS[i][1] !== 'wa' || !!ALVE.wa(c.whatsapp), go: () => onInfo(TRUST_LINKS[i][1]) })),
-      quizActive: !done, quizDone: done, q, canBack: s.q > 0 && !done,
-      quizProgress: done ? 'Listo · tu rutina está abajo' : 'Pregunta ' + (s.q + 1) + ' de 3',
-      quizBars: [0, 1, 2].map(i => ({ key: i, bg: i < s.q || done ? '#E79AB0' : 'rgba(246,239,240,0.22)' })),
+      quizActive: !done && !loading, quizDone: done, quizLoading: loading, loadingText: LOADING[s.li] || LOADING[0], q, canBack: s.q > 0 && !done && !loading, quizN: NQ,
+      quizProgress: done ? 'Listo · tu rutina está abajo' : loading ? 'Analizando…' : 'Pregunta ' + (s.q + 1) + ' de ' + NQ,
+      quizBars: QS.map((_, i) => ({ key: i, bg: i < s.q || done || loading ? '#E79AB0' : 'rgba(246,239,240,0.22)' })),
       quizBack: () => this.setState(st => ({ q: Math.max(0, st.q - 1) })),
-      quizReset: () => this.setState({ q: 0, a: {}, routineAdded: false }),
+      quizReset: () => { clearInterval(this._li); this.setState({ q: 0, a: {}, routineAdded: false, phase: 'quiz', ia: null }); },
       result,
-      addRoutine: () => { if (this.props.onAddMany) this.props.onAddMany(this.routine().filter(id => !inCart[id] && byId(id).stock > 0)); this.setState({ routineAdded: true }); },
+      addRoutine: () => { const rid = s.ia ? s.ia.items.map(x => x.id).filter(id => byId(id)) : this.routine(); if (this.props.onAddMany) this.props.onAddMany(rid.filter(id => !inCart[id] && byId(id).stock > 0)); this.setState({ routineAdded: true }); },
       packs: packs.map(k => {
         const out = k.stock <= 0;
         return {

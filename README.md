@@ -84,6 +84,12 @@ Usa **Pollinations** (`text.pollinations.ai`), que es gratis y no necesita clave
 
 Al ser un servicio gratis de terceros puede cambiar sus límites o caerse; en ese caso el resto del panel sigue funcionando igual y los textos se escriben a mano.
 
+## Test de piel con IA
+
+El test de la portada tiene 6 preguntas: tipo de piel, sensibilidad, qué quiere mejorar, otra preocupación, edad y cantidad de pasos. Al terminar, `ALVE.testPiel` (en `js/alve.js`) le manda a la IA gratis (Pollinations, sin clave, desde el navegador de la clienta) las respuestas y el catálogo visible con ingredientes, tipo de piel, necesidades y stock. La IA arma la rutina solo con productos de la tienda y devuelve un diagnóstico, el porqué de cada producto, cuándo usarlo, consejos y un aviso. El código valida que los productos existan, los ordena por paso y saca las frases que hablen de stock o del catálogo. Si la IA no responde, el test usa la regla fija de antes, así que nunca queda trabado.
+
+Pollinations pide un captcha si el pedido sale de `localhost`: con IA el test solo funciona en la tienda publicada. En local se ve la regla fija.
+
 ## Medidas de las fotos
 
 - **Productos:** 1200 × 1200 px, cuadradas, producto centrado con aire a los costados (en la grilla se muestran 4:5 y se recortan los lados).
