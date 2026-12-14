@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+<h1 class="ad-h1">Pedidos</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="ad-in" style="width:240px" value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar nombre, celular o número"><button class="ad-btn2" onClick="{{ exportCsv }}">Descargar CSV</button></div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.go }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:14px;cursor:pointer">{{ f.label }} · {{ f.n }}</button></sc-for></div>
+
+<div class="ad-card" style="padding:6px 20px">
+<sc-for list="{{ rows }}" as="o" hint-placeholder-count="6">
+<button onClick="{{ o.open }}" class="ad-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left;flex-wrap:wrap">
+<span style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ o.numero }} · {{ o.nombre }}</span><span class="ad-muted" style="font-size:13px">{{ o.when }} · {{ o.ciudad }} · {{ o.count }}</span></span>
+<span class="ad-pill" style="background:{{ o.bg }}">{{ o.estado }}</span>
+<span style="width:120px;text-align:right;font-size:15px;font-weight:600">{{ o.total }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:16px 0;font-size:15px">{{ emptyText }}</p></sc-if>
+<sc-if value="{{ more }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 0;text-align:center"><button class="ad-btn2" onClick="{{ showMore }}">Ver más</button></div></sc-if>
+</div>
+
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<div class="ad-modal" onClick="{{ close }}">
+<div class="ad-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="ad-pill" style="background:{{ d.bg }}">{{ d.estado }}</span><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div><h2 class="ad-h1" style="font-size:30px">{{ d.numero }}</h2><p class="ad-muted" style="margin:4px 0 0;font-size:14px">{{ d.fecha }}</p></div>
+
+<div class="ad-card" style="display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{ d.hasNext }}" hint-placeholder-val="{{ true }}"><button class="ad-btn" style="height:50px" onClick="{{ d.next }}" disabled="{{ busy }}">{{ d.nextLabel }}</button></sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-if value="{{ d.hasMsg }}" hint-placeholder-val="{{ true }}"><button class="ad-btn2" style="flex:1" onClick="{{ d.msg }}">{{ d.msgLabel }}</button></sc-if>
+<button class="ad-btn2" style="flex:1" onClick="{{ d.chat }}">Abrir chat</button>
+</div>
+<sc-if value="{{ d.canCancel }}" hint-placeholder-val="{{ true }}"><button class="ad-link ad-danger" style="align-self:flex-start" onClick="{{ d.cancel }}">Cancelar pedido (devuelve el stock)</button></sc-if>
+<sc-if value="{{ d.canBack }}" hint-placeholder-val="{{ false }}"><button class="ad-link" style="align-self:flex-start" onClick="{{ d.back }}">Volver a «{{ d.backLabel }}»</button></sc-if>
+</div>
+
+<div class="ad-card" style="display:flex;flex-direction:column;gap:4px">
+<span class="ad-h2" style="margin-bottom:6px">Clienta</span>
+<span style="font-size:16px;font-weight:600">{{ d.nombre }}</span>
+<span style="font-size:15px">{{ d.tel }}</span>
+<span class="ad-muted" style="font-size:14px;line-height:1.5">{{ d.dir }}</span>
+<span class="ad-muted" style="font-size:14px">Transportadora: {{ d.transp }}</span>
+<button class="ad-link" style="align-self:flex-start;margin-top:6px" onClick="{{ d.copyDir }}">Copiar datos de envío</button>
+</div>
+
+<div class="ad-card">
+<span class="ad-h2">Productos</span>
+<sc-for list="{{ d.items }}" as="l" hint-placeholder-count="2"><div class="ad-row"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px"><b>{{ l.q }} ×</b> {{ l.name }}</span><sc-if value="{{ l.hasSub }}" hint-placeholder-val="{{ false }}"><span class="ad-muted" style="font-size:12px">{{ l.sub }}</span></sc-if></span><span style="font-size:14px;font-weight:600">{{ l.total }}</span></div></sc-for>
+<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px;font-size:15px">
+<div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>{{ d.subtotal }}</span></div>
+<sc-if value="{{ d.hasDesc }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between"><span>Descuento {{ d.cupon }}</span><span>− {{ d.descuento }}</span></div></sc-if>
+<div style="display:flex;justify-content:space-between;font-weight:600;font-size:17px"><span>Total</span><span>{{ d.total }}</span></div>
+<span class="ad-muted" style="font-size:13px">Pago: transferencia. Envío a cargo de la clienta.</span>
+</div>
+</div>
+
+<div class="ad-card">
+<span class="ad-h2">Historial</span>
+<sc-for list="{{ d.hist }}" as="h" hint-placeholder-count="2"><div class="ad-row" style="font-size:14px"><span style="flex:1">{{ h.t }}</span><span class="ad-muted" style="font-size:12px;white-space:nowrap">{{ h.when }}</span></div></sc-for>
+<div style="display:flex;gap:8px;margin-top:12px"><input class="ad-in" value="{{ note }}" onChange="{{ setNote }}" placeholder="Agregar una nota (ej.: guía 12345)"><button class="ad-btn2" onClick="{{ addNote }}">Agregar</button></div>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const EST = { nuevo: ['Nuevo', '#E79AB0'], confirmado: ['Pagado', '#F3D9A4'], enviado: ['Enviado', '#C9DDF2'], entregado: ['Entregado', '#A8D0C2'], cancelado: ['Cancelado', '#E5E0E3'] };
+const NEXT = { nuevo: ['confirmado', 'Marcar como pagado', 'Pago recibido'], confirmado: ['enviado', 'Marcar como enviado', 'Pedido despachado'], enviado: ['entregado', 'Marcar como entregado', 'Pedido entregado'] };
+const PREV = { confirmado: 'nuevo', enviado: 'confirmado', entregado: 'enviado' };
+
+class Component extends DCLogic {
+  state = { f: 'activos', q: '', sel: null, busy: false, note: '', limit: 60 };
+
+  async cambiar(p, estado, nota) {
+    if (this.state.busy) return;
+    this.setState({ busy: true });
+    try { await ALVE.admin.actualizarPedido(p.id, estado, nota); this.props.onToast && this.props.onToast(p.numero + ': ' + EST[estado][0].toLowerCase()); }
+    catch (e) { this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); }
+    this.setState({ busy: false });
+  }
+  async nota(p) {
+    const t = this.state.note.trim(); if (!t) return;
+    try {
+      const hist = [...(p.historial || []), { t, at: new Date().toISOString() }];
+      const r = await ALVE.sb.from('pedidos').update({ historial: hist }).eq('id', p.id).select().single();
+      if (r.error) throw r.error;
+      ALVE.admin.cache.pedidos = ALVE.admin.cache.pedidos.map(x => x.id === p.id ? r.data : x); ALVE.admin.refresh();
+      this.setState({ note: '' });
+    } catch (e) { this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); }
+  }
+  csv(list) {
+    const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const head = ['Pedido', 'Fecha', 'Estado', 'Nombre', 'Celular', 'Ciudad', 'Dirección', 'Referencia', 'Transportadora', 'Productos', 'Subtotal', 'Descuento', 'Cupón', 'Total'];
+    const rows = list.map(p => [p.numero, new Date(p.created_at).toLocaleString('es-PY'), EST[p.estado][0], p.nombre, '0' + p.telefono, p.ciudad, p.direccion, p.referencia, p.transportadora, (p.items || []).map(l => l.cantidad + 'x ' + l.nombre).join(' | '), p.subtotal, p.descuento, p.cupon, p.total]);
+    const blob = new Blob(['﻿' + [head, ...rows].map(r => r.map(esc).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pedidos-alve-' + ALVE.diaKey(Date.now()) + '.csv'; a.click();
+  }
+
+  renderVals() {
+    const s = this.state, C = ALVE.admin.cache, fmt = ALVE.fmt;
+    const cfg = C.cfg || ALVE.DEF;
+    const all = C.pedidos || [];
+    const FIL = [['activos', 'Por atender', p => ['nuevo', 'confirmado'].includes(p.estado)], ['nuevo', 'Nuevos', p => p.estado === 'nuevo'], ['confirmado', 'Pagados', p => p.estado === 'confirmado'], ['enviado', 'Enviados', p => p.estado === 'enviado'], ['entregado', 'Entregados', p => p.estado === 'entregado'], ['cancelado', 'Cancelados', p => p.estado === 'cancelado'], ['todos', 'Todos', () => true]];
+    const fil = FIL.find(x => x[0] === s.f) || FIL[0];
+    const qn = ALVE.norm(s.q), qd = s.q.replace(/\D/g, '');
+    const list = all.filter(fil[2]).filter(p => !qn || ALVE.norm(p.nombre + ' ' + p.numero + ' ' + p.ciudad).includes(qn) || (qd.length >= 3 && p.telefono.includes(qd.replace(/^0/, ''))));
+    const p = s.sel ? all.find(x => x.id === s.sel) : null;
+    let d = {};
+    if (p) {
+      const nx = NEXT[p.estado];
+      const productos = (p.items || []).map(l => l.cantidad + ' × ' + l.nombre).join(', ');
+      const vars = { nombre: p.nombre.split(' ')[0], pedido: p.numero, total: fmt(p.total), productos };
+      const msgKey = p.estado === 'nuevo' ? 'msgConfirm' : (p.estado === 'enviado' || p.estado === 'confirmado') ? 'msgSent' : '';
+      const dir = [p.direccion, p.ciudad].filter(Boolean).join(', ') + (p.referencia ? ' (' + p.referencia + ')' : '');
+      d = {
+        numero: p.numero, estado: EST[p.estado][0], bg: EST[p.estado][1],
+        fecha: new Date(p.created_at).toLocaleString('es-PY', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Asuncion' }),
+        hasNext: !!nx, nextLabel: nx ? (s.busy ? 'Guardando…' : nx[1]) : '', next: () => nx && this.cambiar(p, nx[0], nx[2]),
+        hasMsg: !!msgKey, msgLabel: p.estado === 'nuevo' ? 'Pedir comprobante' : 'Avisar que salió',
+        msg: () => ALVE.abrir(ALVE.wa(p.telefono, ALVE.plantilla(cfg[msgKey] || ALVE.DEF[msgKey], vars))),
+        chat: () => ALVE.abrir(ALVE.wa(p.telefono, '')),
+        canCancel: !['cancelado', 'entregado'].includes(p.estado),
+        cancel: () => { if (confirm('¿Cancelar ' + p.numero + '? El stock vuelve al inventario.')) this.cambiar(p, 'cancelado', 'Pedido cancelado'); },
+        canBack: !!PREV[p.estado], backLabel: PREV[p.estado] ? EST[PREV[p.estado]][0] : '', back: () => this.cambiar(p, PREV[p.estado], 'Vuelto a ' + EST[PREV[p.estado]][0].toLowerCase()),
+        nombre: p.nombre, tel: ALVE.telLindo(p.telefono), dir, transp: p.transportadora || 'a coordinar',
+        copyDir: () => { const t = p.nombre + '\n0' + p.telefono + '\n' + dir; try { navigator.clipboard.writeText(t); this.props.onToast && this.props.onToast('Datos copiados'); } catch (e) { /* nada */ } },
+        items: (p.items || []).map((l, i) => ({ key: i, q: l.cantidad, name: (l.marca ? l.marca + ' ' : '') + l.nombre, total: fmt(l.precio * l.cantidad), hasSub: l.tipo === 'pack', sub: l.tipo === 'pack' ? 'Pack: ' + (l.items || []).map(id => { const x = (C.productos || []).find(y => y.id === id); return x ? x.nombre : id; }).join(', ') : '' })),
+        subtotal: fmt(p.subtotal), descuento: fmt(p.descuento), hasDesc: p.descuento > 0, cupon: p.cupon || '', total: fmt(p.total),
+        hist: (p.historial || []).slice().reverse().map((h, i) => ({ key: i, t: h.t, when: ALVE.cuando(h.at) }))
+      };
+    }
+    return {
+      q: s.q, setQ: e => this.setState({ q: e.target.value, limit: 60 }),
+      filters: FIL.map(([k, label, fn]) => { const on = s.f === k; return { key: k, label, n: all.filter(fn).length, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', go: () => this.setState({ f: k, limit: 60 }) }; }),
+      rows: list.slice(0, s.limit).map(o => ({ key: o.id, numero: o.numero, nombre: o.nombre, ciudad: o.ciudad, when: ALVE.cuando(o.created_at), count: (o.items || []).reduce((a, l) => a + l.cantidad, 0) + ' u.', estado: EST[o.estado][0], bg: EST[o.estado][1], total: fmt(o.total), open: () => this.setState({ sel: o.id, note: '' }) })),
+      empty: list.length === 0, emptyText: all.length ? 'No hay pedidos con este filtro.' : 'Todavía no entró ningún pedido. Cuando una clienta confirme en la tienda, aparece acá.',
+      more: list.length > s.limit, showMore: () => this.setState({ limit: s.limit + 60 }),
+      exportCsv: () => this.csv(list),
+      hasSel: !!p, d, busy: s.busy, close: () => this.setState({ sel: null }), stop: e => e.stopPropagation(),
+      note: s.note, setNote: e => this.setState({ note: e.target.value }), addNote: () => p && this.nota(p)
+    };
+  }
+}
+</script>
+</body>
+</html>

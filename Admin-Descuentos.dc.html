@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h1 class="ad-h1">Descuentos y packs</h1>
+
+<div class="ad-card" style="padding:16px 20px 6px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><div><h2 class="ad-h2">Cupones</h2><p class="ad-muted" style="margin:4px 0 0;font-size:13px">La clienta lo escribe en el checkout. El descuento se calcula en el servidor.</p></div><button class="ad-btn" onClick="{{ newCup }}">+ Nuevo cupón</button></div>
+<sc-for list="{{ cups }}" as="c" hint-placeholder-count="3">
+<div class="ad-row" style="flex-wrap:wrap;opacity:{{ c.op }}">
+<button onClick="{{ c.edit }}" style="flex:1 1 200px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700;letter-spacing:.04em">{{ c.codigo }}</span><span class="ad-muted" style="font-size:13px">{{ c.desc }}</span></button>
+<span class="ad-pill" style="background:{{ c.bg }}">{{ c.state }}</span>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ c.activo }}" onChange="{{ c.toggle }}" style="width:18px;height:18px;accent-color:#2B1E2C">Activo</label>
+</div>
+</sc-for>
+<sc-if value="{{ noCups }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:10px 0 14px;font-size:15px">Todavía no creaste cupones.</p></sc-if>
+</div>
+
+<div class="ad-card" style="padding:16px 20px 6px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><div><h2 class="ad-h2">Packs y rutinas</h2><p class="ad-muted" style="margin:4px 0 0;font-size:13px">Varios productos juntos a un precio menor. El stock sale de cada producto.</p></div><button class="ad-btn" onClick="{{ newPack }}">+ Nuevo pack</button></div>
+<sc-for list="{{ packs }}" as="k" hint-placeholder-count="3">
+<div class="ad-row" style="flex-wrap:wrap;opacity:{{ k.op }}">
+<button onClick="{{ k.edit }}" style="flex:1 1 220px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ k.nombre }}</span><span class="ad-muted" style="font-size:13px">{{ k.items }}</span><span style="font-size:13px">{{ k.precio }} · {{ k.save }}</span></button>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ k.activo }}" onChange="{{ k.toggle }}" style="width:18px;height:18px;accent-color:#2B1E2C">Visible</label>
+</div>
+</sc-for>
+<sc-if value="{{ noPacks }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:10px 0 14px;font-size:15px">Todavía no armaste packs.</p></sc-if>
+</div>
+
+<sc-if value="{{ hasCup }}" hint-placeholder-val="{{ false }}">
+<div class="ad-modal" onClick="{{ close }}">
+<div class="ad-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ cupTitle }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div class="ad-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<label class="ad-lbl" style="grid-column:1/-1">Código<input class="ad-in" value="{{ c.codigo }}" onChange="{{ cs.codigo }}" disabled="{{ c.locked }}" placeholder="BIENVENIDA10" style="text-transform:uppercase"></label>
+<label class="ad-lbl">Tipo<select class="ad-in" value="{{ c.tipo }}" onChange="{{ cs.tipo }}"><option value="pct">Porcentaje (%)</option><option value="monto">Monto fijo (₲)</option></select></label>
+<label class="ad-lbl">{{ valorLabel }}<input class="ad-in" inputMode="numeric" value="{{ c.valor }}" onChange="{{ cs.valor }}"></label>
+<label class="ad-lbl">Compra mínima (₲, 0 = sin mínimo)<input class="ad-in" inputMode="numeric" value="{{ c.minimo }}" onChange="{{ cs.minimo }}"></label>
+<label class="ad-lbl">Usos máximos (0 = sin límite)<input class="ad-in" inputMode="numeric" value="{{ c.limite }}" onChange="{{ cs.limite }}"></label>
+<label class="ad-lbl">Vence (opcional)<input class="ad-in" type="date" value="{{ c.vence }}" onChange="{{ cs.vence }}"></label>
+<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;align-self:end;height:44px"><input type="checkbox" checked="{{ c.una_vez }}" onChange="{{ toggleUnaVez }}" style="width:18px;height:18px;accent-color:#2B1E2C">Una vez por celular</label>
+</div>
+<sc-if value="{{ c.hasUsos }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:0;font-size:14px">Usado {{ c.usos }} veces.</p></sc-if>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="ad-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn" style="flex:1;height:50px" onClick="{{ saveCup }}" disabled="{{ saving }}">{{ saveLabel }}</button><sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><button class="ad-btn2 ad-danger" style="height:50px" onClick="{{ delCup }}">Borrar</button></sc-if></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasPack }}" hint-placeholder-val="{{ false }}">
+<div class="ad-modal" onClick="{{ close }}">
+<div class="ad-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ packTitle }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
+<label class="ad-lbl">Nombre<input class="ad-in" value="{{ k.nombre }}" onChange="{{ ks.nombre }}" placeholder="Rutina poros"></label>
+<label class="ad-lbl">Descripción<textarea class="ad-in" value="{{ k.descripcion }}" onChange="{{ ks.descripcion }}"></textarea></label>
+<span class="ad-lbl">Productos del pack (tocá para sumar o quitar)</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ prodChips }}" as="p" hint-placeholder-count="6"><button onClick="{{ p.go }}" style="min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.fg }};font:inherit;font-size:13px;cursor:pointer;text-align:left">{{ p.label }}</button></sc-for></div>
+<span class="ad-muted" style="font-size:13px">Por separado: {{ sumLabel }}</span>
+<label class="ad-lbl">Precio del pack (₲)<input class="ad-in" inputMode="numeric" value="{{ k.precio }}" onChange="{{ ks.precio }}"></label>
+<button class="ad-link" style="align-self:flex-start" onClick="{{ suggest }}">Sugerir precio con 12% menos</button>
+<label class="ad-lbl">Color de fondo<select class="ad-in" value="{{ k.tono }}" onChange="{{ ks.tono }}"><option value="rosa">Rosa</option><option value="menta">Menta</option><option value="blanco">Blanco</option></select></label>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><sc-if value="{{ k.hasFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ k.foto }}" alt="" style="width:80px;height:80px;border-radius:14px;object-fit:cover"></sc-if><button class="ad-btn2" onClick="{{ packFoto }}">{{ fotoLabel }}</button><sc-if value="{{ k.hasFoto }}" hint-placeholder-val="{{ false }}"><button class="ad-link ad-danger" onClick="{{ packFotoOff }}">Quitar foto</button></sc-if></div>
+</div>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="ad-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn" style="flex:1;height:50px" onClick="{{ savePack }}" disabled="{{ saving }}">{{ saveLabel }}</button><sc-if value="{{ k.exists }}" hint-placeholder-val="{{ false }}"><button class="ad-btn2 ad-danger" style="height:50px" onClick="{{ delPack }}">Borrar</button></sc-if></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const n = v => Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0);
+class Component extends DCLogic {
+  state = { cup: null, pack: null, saving: false, err: '', up: false };
+  toast(t) { this.props.onToast && this.props.onToast(t); }
+  async run(fn, okMsg, closeAfter) {
+    this.setState({ saving: true, err: '' });
+    try { await fn(); this.setState(closeAfter ? { saving: false, cup: null, pack: null } : { saving: false }); if (okMsg) this.toast(okMsg); }
+    catch (e) { this.setState({ saving: false, err: ALVE.fail(e).userMessage }); if (!closeAfter) this.toast(ALVE.fail(e).userMessage); }
+  }
+  saveCup() {
+    const c = this.state.cup;
+    const codigo = c.codigo.trim().toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z0-9_-]{3,30}$/.test(codigo)) { this.setState({ err: 'El código va sin espacios ni acentos, de 3 a 30 letras o números.' }); return; }
+    const valor = n(c.valor);
+    if (!valor || (c.tipo === 'pct' && valor > 90)) { this.setState({ err: c.tipo === 'pct' ? 'Poné un porcentaje entre 1 y 90.' : 'Poné el monto del descuento.' }); return; }
+    if (!c.locked && (ALVE.admin.cache.cupones || []).some(x => x.codigo === codigo)) { this.setState({ err: 'Ya existe un cupón con ese código.' }); return; }
+    const row = { codigo, tipo: c.tipo, valor, minimo: n(c.minimo), limite: n(c.limite), vence: c.vence || null, una_vez: c.una_vez, activo: c.activo };
+    this.run(() => ALVE.admin.guardarCupon(row), 'Cupón guardado', true);
+  }
+  savePack() {
+    const k = this.state.pack;
+    if (!k.nombre.trim()) { this.setState({ err: 'Poné un nombre.' }); return; }
+    if (k.items.length < 2) { this.setState({ err: 'Un pack necesita al menos 2 productos.' }); return; }
+    if (!n(k.precio)) { this.setState({ err: 'Poné el precio del pack.' }); return; }
+    const id = k.id || ('pack-' + ALVE.norm(k.nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) + '-' + Date.now().toString(36).slice(-4));
+    const row = { id, nombre: k.nombre.trim(), descripcion: k.descripcion.trim(), items: k.items, precio: n(k.precio), tono: k.tono, foto: k.foto || null, activo: k.activo, orden: k.orden || 0 };
+    this.run(() => ALVE.admin.guardarPack(row), 'Pack guardado', true);
+  }
+  renderVals() {
+    const s = this.state, C = ALVE.admin.cache, fmt = ALVE.fmt;
+    const prods = C.productos || [];
+    const byId = id => prods.find(p => p.id === id);
+    const hoy = ALVE.diaKey(Date.now());
+    const cupState = c => !c.activo ? ['Pausado', '#E5E0E3'] : (c.vence && c.vence < hoy) ? ['Vencido', '#FBE3E8'] : (c.limite && c.usos >= c.limite) ? ['Agotado', '#FBE3E8'] : ['Vigente', '#A8D0C2'];
+    const c = s.cup || {}, k = s.pack || {};
+    const cs = {}; ['codigo', 'tipo', 'valor', 'minimo', 'limite', 'vence'].forEach(f => { cs[f] = e => this.setState(st => ({ cup: { ...st.cup, [f]: e.target.value }, err: '' })); });
+    const ks = {}; ['nombre', 'descripcion', 'precio', 'tono'].forEach(f => { ks[f] = e => this.setState(st => ({ pack: { ...st.pack, [f]: e.target.value }, err: '' })); });
+    const sum = (k.items || []).reduce((a, id) => a + ((byId(id) || {}).precio || 0), 0);
+    return {
+      cups: (C.cupones || []).map(x => { const st = cupState(x); return {
+        key: x.codigo, codigo: x.codigo, state: st[0], bg: st[1], activo: x.activo, op: x.activo ? 1 : 0.6,
+        desc: (x.tipo === 'pct' ? x.valor + '% menos' : fmt(x.valor) + ' menos') + (x.minimo ? ' · desde ' + fmt(x.minimo) : '') + ' · usado ' + x.usos + (x.limite ? '/' + x.limite : '') + (x.vence ? ' · vence ' + x.vence.split('-').reverse().join('/') : '') + (x.una_vez ? ' · 1 por clienta' : ''),
+        edit: () => this.setState({ err: '', cup: { ...x, valor: String(x.valor), minimo: String(x.minimo), limite: String(x.limite), vence: x.vence || '', locked: true, hasUsos: x.usos > 0 } }),
+        toggle: () => this.run(() => ALVE.admin.guardarCupon({ codigo: x.codigo, tipo: x.tipo, valor: x.valor, minimo: x.minimo, limite: x.limite, vence: x.vence, una_vez: x.una_vez, activo: !x.activo }), x.activo ? 'Cupón pausado' : 'Cupón activado')
+      }; }),
+      noCups: !(C.cupones || []).length,
+      newCup: () => this.setState({ err: '', cup: { codigo: '', tipo: 'pct', valor: '10', minimo: '0', limite: '0', vence: '', una_vez: true, activo: true, locked: false, hasUsos: false } }),
+      packs: (C.packs || []).map(x => { const s2 = (x.items || []).reduce((a, id) => a + ((byId(id) || {}).precio || 0), 0); return {
+        key: x.id, nombre: x.nombre, items: (x.items || []).map(id => { const p = byId(id); return p ? p.nombre : '(producto borrado)'; }).join(' + '),
+        precio: fmt(x.precio), save: s2 > x.precio ? 'ahorra ' + fmt(s2 - x.precio) : 'sin ahorro', activo: x.activo, op: x.activo ? 1 : 0.6,
+        edit: () => this.setState({ err: '', pack: { ...x, items: [...(x.items || [])], precio: String(x.precio), exists: true } }),
+        toggle: () => this.run(() => ALVE.admin.guardarPack({ id: x.id, nombre: x.nombre, descripcion: x.descripcion, items: x.items, precio: x.precio, tono: x.tono, foto: x.foto, orden: x.orden, activo: !x.activo }), x.activo ? 'Pack oculto' : 'Pack visible')
+      }; }),
+      noPacks: !(C.packs || []).length,
+      newPack: () => this.setState({ err: '', pack: { id: '', nombre: '', descripcion: '', items: [], precio: '', tono: 'rosa', foto: '', activo: true, exists: false } }),
+      hasCup: !!s.cup, c, cs, cupTitle: c.locked ? 'Editar cupón' : 'Nuevo cupón', valorLabel: c.tipo === 'pct' ? 'Descuento (%)' : 'Descuento (₲)',
+      toggleUnaVez: () => this.setState(st => ({ cup: { ...st.cup, una_vez: !st.cup.una_vez } })),
+      saveCup: () => this.saveCup(), delCup: () => { if (confirm('¿Borrar el cupón ' + c.codigo + '?')) this.run(() => ALVE.admin.borrarCupon(c.codigo), 'Cupón borrado', true); },
+      hasPack: !!s.pack, k: { ...k, hasFoto: !!k.foto }, ks, packTitle: k.exists ? 'Editar pack' : 'Nuevo pack',
+      prodChips: prods.map(p => { const on = (k.items || []).includes(p.id); return { key: p.id, label: p.marca + ' ' + p.nombre, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', go: () => this.setState(st => ({ pack: { ...st.pack, items: on ? st.pack.items.filter(i => i !== p.id) : [...st.pack.items, p.id] } })) }; }),
+      sumLabel: fmt(sum), suggest: () => this.setState(st => ({ pack: { ...st.pack, precio: String(Math.round(sum * 0.88 / 1000) * 1000) } })),
+      fotoLabel: s.up ? 'Subiendo…' : (k.foto ? 'Cambiar foto' : 'Subir foto (opcional)'),
+      packFoto: async () => { this.setState({ up: true }); try { const u = await ALVE.admin.elegirFoto('packs'); if (u) this.setState(st => ({ pack: { ...st.pack, foto: u } })); } catch (e) { this.setState({ err: e.userMessage || 'No se pudo subir.' }); } this.setState({ up: false }); },
+      packFotoOff: () => this.setState(st => ({ pack: { ...st.pack, foto: '' } })),
+      savePack: () => this.savePack(), delPack: () => { if (confirm('¿Borrar el pack ' + k.nombre + '?')) this.run(() => ALVE.admin.borrarPack(k.id), 'Pack borrado', true); },
+      hasErr: !!s.err, err: s.err, saving: s.saving, saveLabel: s.saving ? 'Guardando…' : 'Guardar',
+      close: () => this.setState({ cup: null, pack: null }), stop: e => e.stopPropagation()
+    };
+  }
+}
+</script>
+</body>
+</html>

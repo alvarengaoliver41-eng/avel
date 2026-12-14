@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+<div><h1 class="ad-h1">Tu tienda</h1><p class="ad-muted" style="margin:6px 0 0;font-size:14px">Los cambios se ven en la tienda cuando tocás «Publicar».</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="ad-btn2" onClick="{{ backup }}">Descargar copia de seguridad</button><a class="ad-btn2" href="/" target="_blank" rel="noopener" style="text-decoration:none">Ver la tienda ↗</a></div>
+</div>
+<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+<nav style="flex:0 0 {{ navW }};display:flex;flex-direction:{{ navDir }};gap:4px;overflow-x:auto;position:{{ navPos }};top:16px;max-width:100%">
+<sc-for list="{{ secs }}" as="s" hint-placeholder-count="10"><button onClick="{{ s.go }}" style="flex:none;height:40px;padding:0 14px;border:0;border-radius:12px;background:{{ s.bg }};font:inherit;font-size:14px;font-weight:{{ s.weight }};color:#2B1E2C;text-align:left;cursor:pointer;white-space:nowrap">{{ s.label }}</button></sc-for>
+</nav>
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div class="ad-card" style="display:flex;flex-direction:column;gap:16px">
+<div><h2 class="ad-h2">{{ sec.label }}</h2><sc-if value="{{ sec.hasHelp }}" hint-placeholder-val="{{ true }}"><p class="ad-muted" style="margin:6px 0 0;font-size:13px;line-height:1.5">{{ sec.help }}</p></sc-if></div>
+<sc-for list="{{ fields }}" as="f" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><label class="ad-lbl">{{ f.label }}<input class="ad-in" value="{{ f.v }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}"></label></sc-if>
+<sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><label class="ad-lbl">{{ f.label }}<textarea class="ad-in" value="{{ f.v }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}" style="min-height:{{ f.h }}"></textarea></label></sc-if>
+<sc-if value="{{ f.isToggle }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer"><input type="checkbox" checked="{{ f.on }}" onChange="{{ f.flip }}" style="width:20px;height:20px;accent-color:#2B1E2C">{{ f.label }}</label></sc-if>
+<sc-if value="{{ f.isChoice }}" hint-placeholder-val="{{ false }}"><span class="ad-lbl">{{ f.label }}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.go }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font:inherit;font-size:14px;cursor:pointer">{{ o.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ f.isProduct }}" hint-placeholder-val="{{ false }}"><label class="ad-lbl">{{ f.label }}<select class="ad-in" value="{{ f.v }}" onChange="{{ f.set }}"><option value="">Automático (el más vendido)</option><sc-for list="{{ prodOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label></sc-if>
+<sc-if value="{{ f.isPhoto }}" hint-placeholder-val="{{ false }}"><span class="ad-lbl">{{ f.label }}</span><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><sc-if value="{{ f.hasV }}" hint-placeholder-val="{{ false }}"><img src="{{ f.v }}" alt="" style="width:96px;height:96px;border-radius:14px;object-fit:cover;background:#F6EFF0"></sc-if><button class="ad-btn2" onClick="{{ f.upload }}">{{ f.upLabel }}</button><sc-if value="{{ f.hasV }}" hint-placeholder-val="{{ false }}"><button class="ad-link ad-danger" onClick="{{ f.clear }}">Quitar</button></sc-if></div></sc-if>
+<sc-if value="{{ f.isList }}" hint-placeholder-val="{{ false }}">
+<span class="ad-lbl">{{ f.label }}</span>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ f.items }}" as="it" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:#F6EFF0">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13px;font-weight:600">{{ it.title }}</span><span style="display:flex;gap:4px"><button onClick="{{ it.up }}" aria-label="Subir" class="ad-btn2" style="width:34px;height:34px;padding:0">↑</button><button onClick="{{ it.down }}" aria-label="Bajar" class="ad-btn2" style="width:34px;height:34px;padding:0">↓</button><sc-if value="{{ it.canDel }}" hint-placeholder-val="{{ true }}"><button onClick="{{ it.del }}" aria-label="Quitar" class="ad-btn2 ad-danger" style="width:34px;height:34px;padding:0">✕</button></sc-if></span></div>
+<sc-for list="{{ it.subs }}" as="x" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-if value="{{ x.isText }}" hint-placeholder-val="{{ true }}"><label class="ad-lbl">{{ x.label }}<input class="ad-in" value="{{ x.v }}" onChange="{{ x.set }}" placeholder="{{ x.ph }}"></label></sc-if>
+<sc-if value="{{ x.isArea }}" hint-placeholder-val="{{ false }}"><label class="ad-lbl">{{ x.label }}<textarea class="ad-in" value="{{ x.v }}" onChange="{{ x.set }}" placeholder="{{ x.ph }}"></textarea></label></sc-if>
+<sc-if value="{{ x.isChoice }}" hint-placeholder-val="{{ false }}"><span class="ad-lbl">{{ x.label }}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ x.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.go }}" style="height:34px;padding:0 12px;border-radius:999px;border:1px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font:inherit;font-size:13px;cursor:pointer">{{ o.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ x.isSelect }}" hint-placeholder-val="{{ false }}"><label class="ad-lbl">{{ x.label }}<select class="ad-in" value="{{ x.v }}" onChange="{{ x.set }}"><option value="">—</option><sc-for list="{{ x.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label></sc-if>
+<sc-if value="{{ x.isPhoto }}" hint-placeholder-val="{{ false }}"><span class="ad-lbl">{{ x.label }}</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><sc-if value="{{ x.hasV }}" hint-placeholder-val="{{ false }}"><img src="{{ x.v }}" alt="" style="width:72px;height:72px;border-radius:12px;object-fit:cover"></sc-if><button class="ad-btn2" style="height:36px" onClick="{{ x.upload }}">{{ x.upLabel }}</button><sc-if value="{{ x.hasV }}" hint-placeholder-val="{{ false }}"><button class="ad-link ad-danger" onClick="{{ x.clear }}">Quitar</button></sc-if></div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<sc-if value="{{ f.canAdd }}" hint-placeholder-val="{{ true }}"><button class="ad-btn2" style="align-self:flex-start" onClick="{{ f.add }}">{{ f.addLabel }}</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ f.hasHint }}" hint-placeholder-val="{{ false }}"><span class="ad-muted" style="font-size:12px;line-height:1.5">{{ f.hint }}</span></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="ad-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
+<div style="position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-radius:18px;background:{{ barBg }};color:{{ barFg }}">
+<span style="font-size:14px">{{ barText }}</span>
+<span style="display:flex;gap:8px"><sc-if value="{{ dirty }}" hint-placeholder-val="{{ true }}"><button class="ad-btn2" onClick="{{ discard }}">Descartar</button></sc-if><button class="ad-btn" style="background:{{ pubBg }};color:{{ pubFg }}" onClick="{{ publish }}" disabled="{{ pubDisabled }}">{{ pubLabel }}</button></span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SKINS = ['Grasa', 'Mixta', 'Seca', 'Normal', 'Sensible'];
+const VARS = 'Podés usar {nombre}, {pedido}, {total}, {productos}' ;
+const S = [
+  { id: 'contacto', label: 'Contacto', help: 'El WhatsApp es a donde llegan las consultas y los comprobantes. Sin número, los botones de WhatsApp no se muestran.', f: [
+    { k: 'whatsapp', t: 'text', label: 'WhatsApp de la tienda', ph: '0981 123 456' }, { k: 'instagram', t: 'text', label: 'Instagram', ph: '@alve.skin' },
+    { k: 'horario', t: 'text', label: 'Horario de atención' }, { k: 'email', t: 'text', label: 'Correo (opcional)' },
+    { k: 'razon', t: 'text', label: 'Razón social (pie de página, opcional)' }, { k: 'ruc', t: 'text', label: 'RUC (opcional)' }] },
+  { id: 'barra', label: 'Barra superior', f: [{ k: 'topbarOn', t: 'toggle', label: 'Mostrar la barra de arriba' }, { k: 'topbarText', t: 'text', label: 'Texto' }] },
+  { id: 'seo', label: 'Google y redes', help: 'Cómo aparece la tienda en Google y cuando se comparte el link.', f: [{ k: 'seoTitle', t: 'text', label: 'Título' }, { k: 'seoDesc', t: 'area', label: 'Descripción' }] },
+  { id: 'hero', label: 'Portada', f: [
+    { k: 'heroEyebrow', t: 'text', label: 'Texto chico de arriba' }, { k: 'heroTitle', t: 'area', label: 'Título', h: '64px' }, { k: 'heroSub', t: 'area', label: 'Bajada' },
+    { k: 'heroCta', t: 'text', label: 'Texto del botón' }, { k: 'heroBadge', t: 'text', label: 'Etiqueta del producto destacado' },
+    { k: 'heroProduct', t: 'product', label: 'Producto destacado' }, { k: 'heroPhoto', t: 'photo', label: 'Foto de portada (si no, usa la del producto)' }] },
+  { id: 'secciones', label: 'Orden de secciones', help: 'Ordená las secciones del inicio y ocultá las que no quieras mostrar.', f: [
+    { k: 'sections', t: 'list', label: 'Secciones', fixed: true, title: it => it.t, sub: [{ k: 'vis', t: 'choice', label: '', opts: [['on', 'Visible'], ['off', 'Oculta']] }] }] },
+  { id: 'necesidades', label: 'Necesidades', f: [{ k: 'needsTitle', t: 'text', label: 'Título' },
+    { k: 'needs', t: 'list', label: 'Tarjetas', fixed: true, title: it => it.t, sub: [{ k: 'd', t: 'text', label: 'Texto' }, { k: 'foto', t: 'photo', label: 'Foto' }] }] },
+  { id: 'vendidos', label: 'Más vendidos', f: [{ k: 'bestTitle', t: 'text', label: 'Título' }, { k: 'bestMode', t: 'choice', label: 'Qué productos mostrar', opts: [['Automático por ventas', 'Automático por ventas'], ['Elegidos a mano', 'Elegidos a mano']] },
+    { k: 'best', t: 'list', label: 'Elegidos a mano (si elegiste esa opción)', add: 'Agregar producto', blank: () => ({ p: '' }), title: (it, i) => '#' + (i + 1), sub: [{ k: 'p', t: 'select', label: 'Producto', src: 'prodId' }] }] },
+  { id: 'test', label: 'Test de piel', f: [{ k: 'testOn', t: 'toggle', label: 'Mostrar el test' }, { k: 'testTitle', t: 'text', label: 'Título' }, { k: 'testCta', t: 'text', label: 'Texto del botón' }] },
+  { id: 'confianza', label: 'Por qué alve', f: [{ k: 'trustTitle', t: 'text', label: 'Título' },
+    { k: 'trust', t: 'list', label: 'Razones', add: 'Agregar razón', blank: () => ({ t: '', d: '' }), title: (it, i) => 'Razón ' + (i + 1), sub: [{ k: 't', t: 'text', label: 'Título' }, { k: 'd', t: 'area', label: 'Texto' }] }] },
+  { id: 'resenas', label: 'Reseñas', help: 'Cargá solo reseñas reales que te mandaron tus clientas. Se muestran las marcadas como «Publicada».', f: [{ k: 'revTitle', t: 'text', label: 'Título' },
+    { k: 'reviews', t: 'list', label: 'Reseñas', add: 'Agregar reseña', blank: () => ({ n: '', c: '', s: '', p: '', t: '', e: 'pub', foto: '' }), title: it => (it.n || 'Nueva reseña') + (it.e === 'pub' ? '' : ' · no publicada'), sub: [
+      { k: 'n', t: 'text', label: 'Nombre (ej.: María G.)' }, { k: 'c', t: 'text', label: 'Ciudad' }, { k: 's', t: 'choice', label: 'Tipo de piel', opts: SKINS.map(x => [x, x]) },
+      { k: 'p', t: 'select', label: 'Producto', src: 'prodName' }, { k: 't', t: 'area', label: 'Lo que dijo' }, { k: 'foto', t: 'photo', label: 'Foto (con su permiso)' },
+      { k: 'e', t: 'choice', label: 'Estado', opts: [['pub', 'Publicada'], ['pend', 'Pendiente'], ['oc', 'Oculta']] }] }] },
+  { id: 'producto', label: 'Página de producto', f: [
+    { k: 'pSkinCheck', t: 'toggle', label: 'Mostrar «¿Es para tu piel?»' }, { k: 'pPack', t: 'toggle', label: 'Ofrecer el pack que incluye el producto' },
+    { k: 'pReview', t: 'toggle', label: 'Mostrar una reseña destacada' }, { k: 'pRoutine', t: 'toggle', label: 'Mostrar «Completá tu rutina»' },
+    { k: 'pOriginal', t: 'area', label: 'Texto de originalidad', h: '64px' }, { k: 'pCambios', t: 'area', label: 'Texto de cambios', h: '64px' }] },
+  { id: 'faq', label: 'Preguntas frecuentes', f: [{ k: 'faq', t: 'list', label: 'Preguntas', add: 'Agregar pregunta', blank: () => ({ q: '', a: '' }), title: (it, i) => it.q || 'Pregunta ' + (i + 1), sub: [{ k: 'q', t: 'text', label: 'Pregunta' }, { k: 'a', t: 'area', label: 'Respuesta' }] }] },
+  { id: 'packs', label: 'Rutinas armadas', help: 'Los packs se crean en «Descuentos y packs». Acá cambiás los textos de la sección.', f: [{ k: 'packsTitle', t: 'text', label: 'Título' }, { k: 'packsSub', t: 'area', label: 'Bajada' }, { k: 'packsSave', t: 'toggle', label: 'Mostrar cuánto se ahorra' }] },
+  { id: 'pagos', label: 'Datos de pago', help: 'Se muestran después de que la clienta confirma el pedido.', f: [
+    { k: 'bank', t: 'text', label: 'Banco' }, { k: 'holder', t: 'text', label: 'Titular' }, { k: 'account', t: 'text', label: 'Número de cuenta' },
+    { k: 'ci', t: 'text', label: 'C.I. o RUC del titular' }, { k: 'alias', t: 'text', label: 'Alias' }, { k: 'transferNote', t: 'area', label: 'Instrucciones' }] },
+  { id: 'envios', label: 'Envíos', f: [{ k: 'carrierMode', t: 'choice', label: 'Pedir transportadora en el checkout', opts: [['Obligatorio', 'Obligatorio'], ['Opcional', 'Opcional'], ['No pedir', 'No pedir']] },
+    { k: 'carriers', t: 'list', label: 'Transportadoras para elegir (si no cargás ninguna, la clienta la escribe)', add: 'Agregar transportadora', blank: () => ({ t: '' }), title: (it, i) => it.t || 'Transportadora ' + (i + 1), sub: [{ k: 't', t: 'text', label: 'Nombre' }] }] },
+  { id: 'checkout', label: 'Checkout', f: [{ k: 'fRef', t: 'choice', label: 'Pedir referencia de la dirección', opts: [['Obligatorio', 'Obligatorio'], ['Opcional', 'Opcional'], ['No pedir', 'No pedir']] },
+    { k: 'remember', t: 'toggle', label: 'Ofrecer recordar los datos' }, { k: 'coupon', t: 'toggle', label: 'Mostrar el campo de cupón' },
+    { k: 'ctaConfirm', t: 'text', label: 'Texto del botón de confirmar' }, { k: 'thanks', t: 'text', label: 'Título de la pantalla de gracias' }] },
+  { id: 'mensajes', label: 'Mensajes de WhatsApp', help: VARS + '. En el de carritos también {link}.', f: [
+    { k: 'msgNew', t: 'area', label: 'El que manda la clienta al terminar su pedido' }, { k: 'msgConfirm', t: 'area', label: 'Pedir el comprobante' },
+    { k: 'msgSent', t: 'area', label: 'Avisar que salió el pedido' }, { k: 'msgCart', t: 'area', label: 'Carrito abandonado' }] },
+  { id: 'politicas', label: 'Políticas', help: 'Separá los párrafos con una línea en blanco.', f: [{ k: 'polCambios', t: 'area', label: 'Cambios y devoluciones', h: '160px' }, { k: 'polPriv', t: 'area', label: 'Privacidad', h: '160px' }, { k: 'polTerms', t: 'area', label: 'Términos y condiciones', h: '160px' }] }
+];
+
+const clone = o => JSON.parse(JSON.stringify(o));
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sec: 'contacto', draft: null, base: null, saving: false, err: '', up: '', saved: false }; }
+  draft() {
+    if (this.state.draft) return this.state.draft;
+    const c = ALVE.admin.cache.cfg; return c ? clone(c) : null;
+  }
+  edit(fn) { const d = clone(this.draft() || ALVE.DEF); fn(d); this.setState({ draft: d, saved: false, err: '' }); }
+  async subir(key, fn) {
+    this.setState({ up: key });
+    try { const u = await ALVE.admin.elegirFoto('tienda'); if (u) this.edit(d => fn(d, u)); }
+    catch (e) { this.setState({ err: e.userMessage || 'No se pudo subir la foto.' }); }
+    this.setState({ up: '' });
+  }
+  async publicar() {
+    const d = this.state.draft; if (!d || this.state.saving) return;
+    const w = ALVE.tel(d.whatsapp);
+    if (d.whatsapp && w.length !== 9) { this.setState({ err: 'El WhatsApp no parece un celular paraguayo. Escribilo como 0981 123 456.', sec: 'contacto' }); return; }
+    if (Array.isArray(d.carriers)) d.carriers = d.carriers.filter(x => x && x.t && x.t.trim());
+    if (Array.isArray(d.best)) d.best = d.best.filter(x => x && x.p);
+    this.setState({ saving: true, err: '' });
+    try { await ALVE.admin.guardarConfig(d); this.setState({ saving: false, draft: null, saved: true }); this.props.onToast && this.props.onToast('Publicado. Ya se ve en la tienda.'); }
+    catch (e) { this.setState({ saving: false, err: ALVE.fail(e).userMessage }); }
+  }
+  async backup() {
+    try {
+      const sb = ALVE.sb;
+      const tabs = ['productos', 'packs', 'cupones', 'pedidos', 'clientas', 'carritos', 'config'];
+      const out = { exportado: new Date().toISOString() };
+      for (const t of tabs) { const r = await sb.from(t).select('*'); if (r.error) throw r.error; out[t] = r.data; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+      a.download = 'alve-copia-' + ALVE.diaKey(Date.now()) + '.json'; a.click();
+    } catch (e) { this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); }
+  }
+
+  renderVals() {
+    const s = this.state, d = this.draft() || clone(ALVE.DEF);
+    const prods = ALVE.admin.cache.productos || [];
+    const sec = S.find(x => x.id === s.sec) || S[0];
+    const chip = (on, label, go) => ({ key: label, label, go, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)' });
+    const srcOpts = { prodId: prods.map(p => ({ key: p.id, v: p.id, label: p.marca + ' ' + p.nombre })), prodName: prods.map(p => ({ key: p.id, v: p.nombre, label: p.marca + ' ' + p.nombre })) };
+    const fields = sec.f.map(f => {
+      const v = d[f.k];
+      const base = { key: f.k, label: f.label, ph: f.ph || '', h: f.h || '88px', isText: f.t === 'text', isArea: f.t === 'area', isToggle: f.t === 'toggle', isChoice: f.t === 'choice', isProduct: f.t === 'product', isPhoto: f.t === 'photo', isList: f.t === 'list', hasHint: false, hint: '' };
+      if (f.t === 'text' || f.t === 'area' || f.t === 'product') return { ...base, v: v == null ? '' : String(v), set: e => { const val = e.target.value; this.edit(x => { x[f.k] = val; }); } };
+      if (f.t === 'toggle') return { ...base, on: v !== false, flip: () => this.edit(x => { x[f.k] = !(x[f.k] !== false); }) };
+      if (f.t === 'choice') return { ...base, opts: f.opts.map(([ov, ol]) => chip(v === ov, ol, () => this.edit(x => { x[f.k] = ov; }))) };
+      if (f.t === 'photo') return { ...base, v: v || '', hasV: !!v, upLabel: s.up === f.k ? 'Subiendo…' : (v ? 'Cambiar foto' : 'Subir foto'), upload: () => this.subir(f.k, (x, u) => { x[f.k] = u; }), clear: () => this.edit(x => { x[f.k] = ''; }) };
+      // list
+      const arr = Array.isArray(v) ? v : [];
+      const mv = (i, dd) => this.edit(x => { const a = x[f.k]; const j = i + dd; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; });
+      return {
+        ...base, canAdd: !f.fixed, addLabel: '+ ' + (f.add || 'Agregar'), add: () => this.edit(x => { x[f.k] = [...(Array.isArray(x[f.k]) ? x[f.k] : []), f.blank()]; }),
+        items: arr.map((it, i) => ({
+          key: i, title: f.title ? f.title(it, i) : '#' + (i + 1), canDel: !f.fixed,
+          up: () => mv(i, -1), down: () => mv(i, 1), del: () => this.edit(x => { x[f.k].splice(i, 1); }),
+          subs: f.sub.map(sf => {
+            const sv = it[sf.k]; const sk = f.k + i + sf.k;
+            const sb = { key: sf.k, label: sf.label, ph: sf.ph || '', isText: sf.t === 'text', isArea: sf.t === 'area', isChoice: sf.t === 'choice', isSelect: sf.t === 'select', isPhoto: sf.t === 'photo' };
+            const setv = val => this.edit(x => { x[f.k][i][sf.k] = val; });
+            if (sf.t === 'choice') return { ...sb, opts: sf.opts.map(([ov, ol]) => chip(sv === ov, ol, () => setv(sv === ov && f.k === 'reviews' && sf.k === 's' ? '' : ov))) };
+            if (sf.t === 'select') return { ...sb, v: sv || '', opts: srcOpts[sf.src], set: e => setv(e.target.value) };
+            if (sf.t === 'photo') return { ...sb, v: sv || '', hasV: !!sv, upLabel: s.up === sk ? 'Subiendo…' : (sv ? 'Cambiar' : 'Subir foto'), upload: () => this.subir(sk, (x, u) => { x[f.k][i][sf.k] = u; }), clear: () => setv('') };
+            return { ...sb, v: sv == null ? '' : String(sv), set: e => setv(e.target.value) };
+          })
+        }))
+      };
+    });
+    const dirty = !!s.draft;
+    const narrow = !!this.props.isMobile;
+    return {
+      secs: S.map(x => ({ key: x.id, label: x.label, bg: x.id === sec.id ? '#FFFFFF' : 'transparent', weight: x.id === sec.id ? 600 : 400, go: () => this.setState({ sec: x.id }) })),
+      navW: narrow ? '100%' : '210px', navDir: narrow ? 'row' : 'column', navPos: narrow ? 'relative' : 'sticky',
+      sec: { label: sec.label, help: sec.help || '', hasHelp: !!sec.help }, fields, prodOpts: srcOpts.prodId,
+      hasErr: !!s.err, err: s.err, dirty,
+      barBg: dirty ? '#2B1E2C' : '#FFFFFF', barFg: dirty ? '#F6EFF0' : '#6E5F6B',
+      barText: dirty ? 'Tenés cambios sin publicar.' : (s.saved ? 'Todo publicado.' : 'Sin cambios.'),
+      pubBg: dirty ? '#E79AB0' : '#2B1E2C', pubFg: dirty ? '#2B1E2C' : '#F6EFF0', pubDisabled: !dirty || s.saving,
+      pubLabel: s.saving ? 'Publicando…' : 'Publicar',
+      publish: () => this.publicar(), discard: () => this.setState({ draft: null, err: '' }),
+      backup: () => this.backup()
+    };
+  }
+}
+</script>
+</body>
+</html>

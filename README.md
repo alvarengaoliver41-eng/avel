@@ -1,0 +1,75 @@
+# alve · tienda online
+
+Ecommerce de skincare coreano de alve (Paraguay). Sale del prototipo de Claude Design
+(proyecto `b638888f-e913-4170-8262-ca089b6e10f4`) y ahora es un sistema real:
+catálogo, carrito, checkout con cupones, pedidos y un panel para manejar todo.
+
+- **Tienda**: `/` (página `Tienda.dc.html` y sus partes `Tienda-*.dc.html`)
+- **Panel**: `/admin` (página `Admin.dc.html` y sus secciones `Admin-*.dc.html`)
+
+## Cómo está hecho
+
+- Páginas `.dc.html` de Claude Design que renderiza `support.js` (React 18). Sin build.
+- Design system de alve en `_ds/alve/` (colores, tipografías, logo, botones, fotos).
+- Datos en **Supabase** (Postgres + Auth + Storage). Todo el acceso pasa por `js/alve.js`.
+- `js/config.js` tiene la URL del proyecto y la clave pública (anon). Es pública a propósito:
+  lo que protege los datos son las políticas RLS de `supabase/migrations/001_esquema.sql`.
+- Hosting en **Vercel** como sitio estático + una función (`api/keepalive.js`) que corre
+  una vez por día para que Supabase (plan gratis) no pause el proyecto.
+
+## Qué hace la tienda
+
+- Catálogo, página de producto, búsqueda, test de piel, packs/rutinas y reseñas.
+- El carrito vive en el navegador. Al confirmar, el servidor (`crear_pedido`) vuelve a
+  calcular precios, cupón y stock: lo que se ve en el navegador no se puede trucar.
+- El stock se descuenta al confirmar el pedido y vuelve si lo cancelás desde el panel.
+- Pago por **transferencia** (Sudameris). Después de confirmar, la clienta ve los datos
+  de la cuenta y un botón para mandar el comprobante por WhatsApp.
+- Si una clienta deja su celular en el checkout y no termina, queda como carrito
+  abandonado. Desde el panel se le escribe con un link que le vuelve a cargar el carrito.
+
+## Qué hace el panel
+
+| Sección | Para qué |
+| --- | --- |
+| Inicio | Ventas, pedidos, visitas, conversión, stock bajo y pendientes del día. |
+| Pedidos | Marcar pagado → enviado → entregado, cancelar (devuelve stock), notas, mensajes de WhatsApp listos, CSV. |
+| Productos | Alta y edición, fotos, stock, ficha (ingredientes, uso), visible/oculto. |
+| Clientas | Todas las que compraron, cuánto gastaron, tipo de piel y notas. |
+| Descuentos y packs | Cupones (% o monto, mínimo, vencimiento, límite) y packs. |
+| Carritos | Carritos abandonados para escribirles por WhatsApp. |
+| Tu tienda | Todos los textos, fotos, WhatsApp, datos bancarios, envíos, mensajes y políticas. También descarga una copia de seguridad. |
+
+El usuario del panel entra con usuario y contraseña (internamente `usuario@alve.invalid`
+en Supabase Auth, y tiene que estar en la tabla `admins`). La contraseña se cambia
+desde el panel de Supabase → Authentication → Users.
+
+## Antes de vender
+
+1. En **Productos**: poner precios reales, stock y fotos (los del diseño son de ejemplo y arrancan con stock 0).
+2. En **Tu tienda → Contacto**: cargar el WhatsApp de la tienda.
+3. Revisar **Datos de pago**, **Envíos** y **Políticas**.
+
+## Probarlo en la compu
+
+```bash
+npx serve . -p 3462     # o la config "alve-tienda" de .claude/launch.json
+```
+
+Abrir http://localhost:3462 (tienda) y http://localhost:3462/admin (panel).
+Usa la base real de Supabase, así que los pedidos de prueba quedan guardados: cancelalos después.
+
+## Publicar cambios
+
+```bash
+cd salidas/alve-tienda && /Users/oliverjeje/.npm-global/bin/vercel deploy --prod --yes
+```
+
+El proyecto de Vercel necesita las variables `SUPABASE_URL` y `SUPABASE_ANON_KEY`
+para el cron diario.
+
+## Base de datos
+
+Las migraciones están en `supabase/migrations/` (`001_esquema.sql` crea todo,
+`002_datos.sql` carga el catálogo del diseño). El plan gratis no hace backups:
+usar «Descargar copia de seguridad» en **Tu tienda** de vez en cuando.

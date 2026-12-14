@@ -1,0 +1,22 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/", "destination": "/Tienda.dc.html" },
+    { "source": "/admin", "destination": "/Admin.dc.html" },
+    { "source": "/admin/", "destination": "/Admin.dc.html" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] },
+    { "source": "/(admin|admin/|Admin.dc.html|Admin-(.*))", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+      { "key": "Cache-Control", "value": "no-store" },
+      { "key": "X-Frame-Options", "value": "DENY" }
+    ] },
+    { "source": "/(.*).dc.html", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
+    { "source": "/_ds/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ],
+  "crons": [{ "path": "/api/keepalive", "schedule": "0 12 * * *" }]
+}

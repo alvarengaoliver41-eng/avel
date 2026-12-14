@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+<div><h1 class="ad-h1">Productos</h1><p class="ad-muted" style="margin:6px 0 0;font-size:14px">{{ summary }}</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="ad-in" style="width:220px" value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar"><button class="ad-btn" onClick="{{ addNew }}">+ Nuevo producto</button></div>
+</div>
+
+<div class="ad-card" style="padding:6px 20px">
+<sc-for list="{{ rows }}" as="p" hint-placeholder-count="8">
+<div class="ad-row" style="flex-wrap:wrap;opacity:{{ p.op }}">
+<button onClick="{{ p.edit }}" style="width:56px;height:56px;flex:none;padding:0;border:0;border-radius:12px;overflow:hidden;background:{{ p.tone }};cursor:pointer"><sc-if value="{{ p.hasFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ p.foto }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></sc-if></button>
+<button onClick="{{ p.edit }}" style="flex:1 1 180px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span class="ad-muted" style="font-size:12px">{{ p.marca }} · Paso {{ p.paso }}</span><span style="font-size:15px;font-weight:600">{{ p.nombre }}</span><span style="font-size:13px">{{ p.precio }} · {{ p.vendidos }} vendidos</span></button>
+<div style="display:flex;align-items:center;gap:6px">
+<span class="ad-muted" style="font-size:12px">Stock</span>
+<button onClick="{{ p.dec }}" aria-label="Restar stock" class="ad-btn2" style="width:36px;height:36px;padding:0">−</button>
+<span class="ad-pill" style="background:{{ p.stockBg }};min-width:34px;justify-content:center">{{ p.stock }}</span>
+<button onClick="{{ p.inc }}" aria-label="Sumar stock" class="ad-btn2" style="width:36px;height:36px;padding:0">+</button>
+</div>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ p.activo }}" onChange="{{ p.toggle }}" style="width:18px;height:18px;accent-color:#2B1E2C">Visible</label>
+</div>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:16px 0;font-size:15px">No hay productos. Cargá el primero con «Nuevo producto».</p></sc-if>
+</div>
+
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div class="ad-modal" onClick="{{ close }}">
+<div class="ad-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ title }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+
+<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
+<span class="ad-h2">Fotos</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{ fotos }}" as="f" hint-placeholder-count="2">
+<div style="position:relative;width:96px;height:96px;border-radius:14px;overflow:hidden;background:#F6EFF0"><img src="{{ f.src }}" alt="" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(255,255,255,0.9)"><button onClick="{{ f.left }}" aria-label="Mover a la izquierda" style="border:0;background:none;height:28px;width:30px;cursor:pointer">‹</button><button onClick="{{ f.remove }}" aria-label="Quitar foto" style="border:0;background:none;height:28px;width:30px;cursor:pointer;color:#B03A52">✕</button><button onClick="{{ f.right }}" aria-label="Mover a la derecha" style="border:0;background:none;height:28px;width:30px;cursor:pointer">›</button></div></div>
+</sc-for>
+<button onClick="{{ addFoto }}" style="width:96px;height:96px;border-radius:14px;border:1.5px dashed rgba(43,30,44,0.3);background:none;font:inherit;font-size:13px;color:#2B1E2C;cursor:pointer">{{ uploadLabel }}</button>
+</div>
+<span class="ad-muted" style="font-size:12px">La primera es la principal. JPG, PNG o WebP de hasta 5 MB, idealmente cuadradas.</span>
+</div>
+
+<div class="ad-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<label class="ad-lbl">Marca<input class="ad-in" value="{{ e.marca }}" onChange="{{ set.marca }}" placeholder="medicube"></label>
+<label class="ad-lbl">Nombre<input class="ad-in" value="{{ e.nombre }}" onChange="{{ set.nombre }}"></label>
+<label class="ad-lbl" style="grid-column:1/-1">Descripción corta<input class="ad-in" value="{{ e.corto }}" onChange="{{ set.corto }}" placeholder="Una línea que diga para qué sirve"></label>
+<label class="ad-lbl">Precio (₲)<input class="ad-in" inputMode="numeric" value="{{ e.precio }}" onChange="{{ set.precio }}"></label>
+<label class="ad-lbl">Precio anterior tachado (opcional)<input class="ad-in" inputMode="numeric" value="{{ e.tachado }}" onChange="{{ set.tachado }}"></label>
+<label class="ad-lbl">Stock<input class="ad-in" inputMode="numeric" value="{{ e.stock }}" onChange="{{ set.stock }}"></label>
+<label class="ad-lbl">Avisarme con stock de<input class="ad-in" inputMode="numeric" value="{{ e.alerta }}" onChange="{{ set.alerta }}"></label>
+<label class="ad-lbl">Tamaño<input class="ad-in" value="{{ e.tamano }}" onChange="{{ set.tamano }}" placeholder="150 ml"></label>
+<label class="ad-lbl">Paso de la rutina<select class="ad-in" value="{{ e.paso }}" onChange="{{ set.paso }}"><sc-for list="{{ steps }}" as="s" hint-placeholder-count="5"><option value="{{ s.v }}">{{ s.label }}</option></sc-for></select></label>
+<label class="ad-lbl">Color de fondo<select class="ad-in" value="{{ e.tono }}" onChange="{{ set.tono }}"><option value="rosa">Rosa</option><option value="menta">Menta</option><option value="blanco">Blanco</option></select></label>
+<label class="ad-lbl">Orden en la tienda<input class="ad-in" inputMode="numeric" value="{{ e.orden }}" onChange="{{ set.orden }}"></label>
+</div>
+
+<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
+<span class="ad-lbl">Tipo de piel</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ pieles }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.go }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font:inherit;font-size:14px;cursor:pointer">{{ c.label }}</button></sc-for></div>
+<span class="ad-lbl">Necesidades (la primera es la principal)</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ needs }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font:inherit;font-size:14px;cursor:pointer">{{ c.label }}</button></sc-for></div>
+</div>
+
+<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
+<span class="ad-h2">Ficha del producto</span>
+<label class="ad-lbl">Qué hace<textarea class="ad-in" value="{{ e.que }}" onChange="{{ set.que }}"></textarea></label>
+<label class="ad-lbl">Resultados (uno por línea, se muestran como beneficios)<textarea class="ad-in" value="{{ e.results }}" onChange="{{ set.results }}" placeholder="Poros más finos&#10;Menos brillo"></textarea></label>
+<label class="ad-lbl">Para qué piel (texto)<textarea class="ad-in" value="{{ e.piel }}" onChange="{{ set.piel }}"></textarea></label>
+<label class="ad-lbl">Ingredientes clave (uno por línea: «Nombre: qué hace»)<textarea class="ad-in" value="{{ e.ing }}" onChange="{{ set.ing }}" placeholder="Niacinamida: unifica el tono"></textarea></label>
+<label class="ad-lbl">Cómo usarlo (un paso por línea: «Título: explicación»)<textarea class="ad-in" value="{{ e.uso }}" onChange="{{ set.uso }}" placeholder="Aplicá: una capa fina sobre piel limpia"></textarea></label>
+<label class="ad-lbl">Frecuencia<input class="ad-in" value="{{ e.freq }}" onChange="{{ set.freq }}" placeholder="Mañana y noche"></label>
+<label class="ad-lbl">En qué paso va (texto, opcional)<input class="ad-in" value="{{ e.pasoTxt }}" onChange="{{ set.pasoTxt }}"></label>
+</div>
+
+<label class="ad-card" style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer"><input type="checkbox" checked="{{ e.activo }}" onChange="{{ toggleActivo }}" style="width:20px;height:20px;accent-color:#2B1E2C">Visible en la tienda</label>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="ad-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
+<div style="display:flex;gap:8px;position:sticky;bottom:0;padding:12px 0;background:#F6EFF0"><button class="ad-btn" style="flex:1;height:50px" onClick="{{ save }}" disabled="{{ saving }}">{{ saveLabel }}</button><button class="ad-btn2" style="height:50px" onClick="{{ close }}">Cancelar</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const PIELES = ['Todas', 'Grasa', 'Mixta', 'Seca', 'Normal', 'Sensible'];
+const TONES = { rosa: '#F7D7E0', menta: '#D7EAE3', blanco: '#F6EFF0' };
+const slug = t => ALVE.norm(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || ('p-' + Date.now().toString(36));
+const n = v => Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0);
+
+class Component extends DCLogic {
+  state = { q: '', e: null, saving: false, err: '', uploading: false };
+
+  abrir(p) {
+    const d = (p && p.detalle) || {};
+    this.setState({ err: '', e: p ? {
+      isNew: false, id: p.id, marca: p.marca, nombre: p.nombre, corto: p.corto || '', precio: String(p.precio), tachado: p.tachado ? String(p.tachado) : '', stock: String(p.stock), alerta: String(p.alerta == null ? 3 : p.alerta), tono: p.tono || 'rosa', paso: String(p.paso || 1), tamano: p.tamano || '', orden: String(p.orden || 0),
+      pieles: p.pieles || [], necesidades: p.necesidades || [], fotos: p.fotos || [], activo: p.activo !== false,
+      que: d.que || '', results: (d.results || []).join('\n'), piel: d.piel || '', ing: (d.ing || []).map(x => x[0] + ': ' + (x[1] || '')).join('\n'),
+      uso: (d.uso || []).map(u => Array.isArray(u) ? (u[1] ? u[1] + ': ' : '') + (u[2] || '') : u).join('\n'), freq: d.freq || '', pasoTxt: d.paso || ''
+    } : { isNew: true, id: '', marca: '', nombre: '', corto: '', precio: '', tachado: '', stock: '0', alerta: '3', tono: 'rosa', paso: '1', tamano: '', orden: String(((ALVE.admin.cache.productos || []).length + 1) * 10), pieles: [], necesidades: [], fotos: [], activo: true, que: '', results: '', piel: '', ing: '', uso: '', freq: '', pasoTxt: '' } });
+  }
+  upd(patch) { this.setState(s => ({ e: { ...s.e, ...patch }, err: '' })); }
+
+  async save() {
+    const e = this.state.e; if (!e || this.state.saving) return;
+    if (!e.marca.trim() || !e.nombre.trim()) { this.setState({ err: 'Completá marca y nombre.' }); return; }
+    if (n(e.precio) <= 0) { this.setState({ err: 'Poné el precio.' }); return; }
+    const lines = t => t.split('\n').map(x => x.trim()).filter(Boolean);
+    const pair = x => { const i = x.indexOf(':'); return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : [x, '']; };
+    let id = e.id;
+    if (e.isNew) { id = slug(e.marca + ' ' + e.nombre); if ((ALVE.admin.cache.productos || []).some(p => p.id === id)) id += '-' + Date.now().toString(36).slice(-4); }
+    const row = {
+      id, marca: e.marca.trim(), nombre: e.nombre.trim(), corto: e.corto.trim(), precio: n(e.precio), tachado: n(e.tachado), stock: n(e.stock), alerta: n(e.alerta),
+      tono: e.tono, paso: Math.min(5, Math.max(1, n(e.paso))), tamano: e.tamano.trim(), orden: n(e.orden), pieles: e.pieles, necesidades: e.necesidades, fotos: e.fotos, activo: e.activo,
+      detalle: { que: e.que.trim(), results: lines(e.results), piel: e.piel.trim(), ing: lines(e.ing).map(pair), uso: lines(e.uso).map(x => { const [a, b] = pair(x); return b ? [null, a, b] : [null, '', a]; }), freq: e.freq.trim(), paso: e.pasoTxt.trim() }
+    };
+    this.setState({ saving: true });
+    try { await ALVE.admin.guardarProducto(row); this.setState({ saving: false, e: null }); this.props.onToast && this.props.onToast('Producto guardado'); }
+    catch (err) { this.setState({ saving: false, err: ALVE.fail(err).userMessage }); }
+  }
+  async rapido(p, patch, msg) {
+    try { await ALVE.admin.guardarProducto({ ...p, ...patch }); if (msg) this.props.onToast && this.props.onToast(msg); }
+    catch (err) { this.props.onToast && this.props.onToast(ALVE.fail(err).userMessage); }
+  }
+  async addFoto() {
+    if (this.state.uploading) return;
+    this.setState({ uploading: true });
+    try { const url = await ALVE.admin.elegirFoto('productos'); if (url) this.upd({ fotos: [...this.state.e.fotos, url] }); }
+    catch (err) { this.setState({ err: (err && err.userMessage) || 'No se pudo subir la foto.' }); }
+    this.setState({ uploading: false });
+  }
+
+  renderVals() {
+    const s = this.state, C = ALVE.admin.cache, fmt = ALVE.fmt;
+    const all = C.productos || [];
+    const qn = ALVE.norm(s.q);
+    const list = all.filter(p => !qn || ALVE.norm(p.marca + ' ' + p.nombre).includes(qn));
+    const e = s.e || {};
+    const set = {};
+    ['marca', 'nombre', 'corto', 'precio', 'tachado', 'stock', 'alerta', 'tono', 'paso', 'tamano', 'orden', 'que', 'results', 'piel', 'ing', 'uso', 'freq', 'pasoTxt'].forEach(k => { set[k] = ev => this.upd({ [k]: ev.target.value }); });
+    const chip = (on, label, go) => ({ key: label, label, go, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)' });
+    const togg = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
+    const move = (i, d) => { const f = [...e.fotos]; const j = i + d; if (j < 0 || j >= f.length) return; [f[i], f[j]] = [f[j], f[i]]; this.upd({ fotos: f }); };
+    const agot = all.filter(p => p.activo && p.stock === 0).length;
+    return {
+      summary: all.length + ' productos · ' + all.filter(p => p.activo).length + ' visibles' + (agot ? ' · ' + agot + ' agotados' : ''),
+      q: s.q, setQ: ev => this.setState({ q: ev.target.value }), addNew: () => this.abrir(null),
+      rows: list.map(p => ({
+        key: p.id, marca: p.marca, nombre: p.nombre, paso: p.paso, precio: fmt(p.precio), vendidos: p.vendidos || 0, foto: (p.fotos || [])[0] || '', hasFoto: !!(p.fotos || [])[0], tone: TONES[p.tono] || TONES.rosa,
+        stock: p.stock, stockBg: p.stock === 0 ? '#FBE3E8' : p.stock <= (p.alerta || 3) ? '#F3D9A4' : '#A8D0C2', op: p.activo ? 1 : 0.55, activo: p.activo,
+        edit: () => this.abrir(p), inc: () => this.rapido(p, { stock: p.stock + 1 }), dec: () => p.stock > 0 && this.rapido(p, { stock: p.stock - 1 }),
+        toggle: () => this.rapido(p, { activo: !p.activo }, p.activo ? 'Oculto en la tienda' : 'Visible en la tienda')
+      })),
+      empty: all.length === 0,
+      editing: !!s.e, e, set, title: e.isNew ? 'Nuevo producto' : 'Editar producto',
+      steps: ALVE.STEPS.map((l, i) => ({ key: i, v: String(i + 1), label: (i + 1) + ' · ' + l })),
+      pieles: PIELES.map(k => chip((e.pieles || []).includes(k), k, () => this.upd({ pieles: togg(e.pieles, k) }))),
+      needs: ALVE.NEEDS.map(([k, l]) => chip((e.necesidades || []).includes(k), l, () => this.upd({ necesidades: togg(e.necesidades, k) }))),
+      fotos: (e.fotos || []).map((src, i) => ({ key: src, src, left: () => move(i, -1), right: () => move(i, 1), remove: () => this.upd({ fotos: e.fotos.filter((_, j) => j !== i) }) })),
+      addFoto: () => this.addFoto(), uploadLabel: s.uploading ? 'Subiendo…' : '+ Agregar foto',
+      toggleActivo: () => this.upd({ activo: !e.activo }),
+      hasErr: !!s.err, err: s.err, saving: s.saving, saveLabel: s.saving ? 'Guardando…' : 'Guardar',
+      save: () => this.save(), close: () => this.setState({ e: null }), stop: ev => ev.stopPropagation()
+    };
+  }
+}
+</script>
+</body>
+</html>

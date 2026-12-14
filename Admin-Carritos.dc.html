@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div><h1 class="ad-h1">Carritos abandonados</h1><p class="ad-muted" style="margin:6px 0 0;font-size:14px;max-width:640px">Clientas que dejaron su celular en el checkout pero no confirmaron. Escribiles con un toque: el mensaje lleva un link que les vuelve a cargar el carrito.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="3"><div class="ad-card" style="display:flex;flex-direction:column;gap:4px"><span class="ad-muted" style="font-size:13px">{{ k.label }}</span><span style="font-family:var(--font-display);font-size:26px;font-weight:500">{{ k.value }}</span></div></sc-for>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.go }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:14px;cursor:pointer">{{ f.label }} · {{ f.n }}</button></sc-for></div>
+<div class="ad-card" style="padding:6px 20px">
+<sc-for list="{{ rows }}" as="c" hint-placeholder-count="5">
+<div class="ad-row" style="flex-wrap:wrap">
+<span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ c.nombre }} · {{ c.tel }}</span><span class="ad-muted" style="font-size:13px">{{ c.resumen }}</span><span class="ad-muted" style="font-size:12px">{{ c.when }} · {{ c.etapa }}</span></span>
+<span style="font-size:15px;font-weight:600;white-space:nowrap">{{ c.total }}</span>
+<sc-if value="{{ c.isPend }}" hint-placeholder-val="{{ true }}"><button class="ad-btn" onClick="{{ c.send }}">Escribirle</button></sc-if>
+<sc-if value="{{ c.isSent }}" hint-placeholder-val="{{ false }}"><span class="ad-pill" style="background:#C9DDF2">Mensaje enviado</span><button class="ad-link" onClick="{{ c.resend }}">Reenviar</button></sc-if>
+<sc-if value="{{ c.isRec }}" hint-placeholder-val="{{ false }}"><span class="ad-pill" style="background:#A8D0C2">Compró · {{ c.pedido }}</span></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:16px 0;font-size:15px">{{ emptyText }}</p></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { f: 'pendiente' };
+  async enviar(c) {
+    const cfg = ALVE.admin.cache.cfg || ALVE.DEF;
+    const link = location.origin + '/?c=' + c.id;
+    const txt = ALVE.plantilla(cfg.msgCart || ALVE.DEF.msgCart, { nombre: (c.nombre || '').split(' ')[0] || '', productos: c.resumen || 'unos productos', total: ALVE.fmt(c.total), link });
+    ALVE.abrir(ALVE.wa(c.telefono, txt));
+    if (c.estado === 'pendiente') { try { await ALVE.admin.marcarCarrito(c.id, 'enviado'); } catch (e) { this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); } }
+  }
+  renderVals() {
+    const s = this.state, C = ALVE.admin.cache, fmt = ALVE.fmt;
+    // solo los que tienen celular y llevan más de 20 min quietos (si no, la clienta puede estar comprando ahora)
+    const all = (C.carritos || []).filter(c => c.telefono && (c.estado !== 'pendiente' || Date.now() - new Date(c.updated_at).getTime() > 20 * 60000));
+    const FIL = [['pendiente', 'Para escribir'], ['enviado', 'Ya escritos'], ['recuperado', 'Recuperados']];
+    const list = all.filter(c => c.estado === s.f);
+    const rec = all.filter(c => c.estado === 'recuperado');
+    const contact = all.filter(c => c.estado !== 'pendiente');
+    return {
+      kpis: [
+        { key: 'p', label: 'Para escribir', value: String(all.filter(c => c.estado === 'pendiente').length) },
+        { key: 'm', label: 'Monto en carritos pendientes', value: fmt(all.filter(c => c.estado === 'pendiente').reduce((a, c) => a + c.total, 0)) },
+        { key: 'r', label: 'Recuperados', value: rec.length + (contact.length ? ' de ' + contact.length : '') }
+      ],
+      filters: FIL.map(([k, label]) => { const on = s.f === k; return { key: k, label, n: all.filter(c => c.estado === k).length, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', go: () => this.setState({ f: k }) }; }),
+      rows: list.map(c => ({
+        key: c.id, nombre: c.nombre || 'Sin nombre', tel: ALVE.telLindo(c.telefono), resumen: c.resumen || '', total: fmt(c.total), when: ALVE.hace(c.updated_at),
+        etapa: c.etapa === 'pago' ? 'llegó hasta el pago' : 'completó sus datos', pedido: c.pedido_numero || '',
+        isPend: c.estado === 'pendiente', isSent: c.estado === 'enviado', isRec: c.estado === 'recuperado',
+        send: () => this.enviar(c), resend: () => this.enviar(c)
+      })),
+      empty: list.length === 0,
+      emptyText: s.f === 'pendiente' ? 'No hay carritos para escribir ahora.' : 'Nada por acá todavía.'
+    };
+  }
+}
+</script>
+</body>
+</html>

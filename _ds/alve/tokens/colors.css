@@ -1,0 +1,25 @@
+/* alve · colores — source: alvebranding/tokens/colores.css */
+:root{
+  --alve-ciruela:#2B1E2C;
+  --alve-rosa-glow:#E79AB0;
+  --alve-menta:#A8D0C2;
+  --alve-leche-rosada:#F6EFF0;
+  --alve-blanco:#FFFFFF;
+  --alve-gris-ciruela:#6E5F6B;
+  --alve-linea:rgba(43,30,44,0.10);
+  --text-primary:var(--alve-ciruela);
+  --text-secondary:var(--alve-gris-ciruela);
+  --text-on-dark:var(--alve-leche-rosada);
+  --text-on-accent:var(--alve-ciruela);
+  --text-accent-on-dark:var(--alve-rosa-glow);
+  --surface-page:var(--alve-leche-rosada);
+  --surface-card:var(--alve-blanco);
+  --surface-dark:var(--alve-ciruela);
+  --surface-glow:var(--alve-rosa-glow);
+  --surface-mint:var(--alve-menta);
+  --border-subtle:var(--alve-linea);
+  --border-strong:var(--alve-ciruela);
+  --brand-primary:var(--alve-rosa-glow);
+  --brand-accent:var(--alve-menta);
+  --brand-ink:var(--alve-ciruela);
+}

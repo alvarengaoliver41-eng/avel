@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="/_ds/alve/styles.css">
+<script src="/_ds/alve/_ds_bundle.js"></script>
+</helmet>
+<div data-screen-label="04 Confirmación" style="color:var(--alve-ciruela);font-family:var(--font-body)">
+<section style="max-width:760px;margin:0 auto;box-sizing:border-box;padding:clamp(32px,4cqw,64px) 20px 80px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">
+<span style="width:64px;height:64px;border-radius:999px;background:var(--alve-menta);display:grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<span style="font-size:13px;font-weight:500;letter-spacing:.16em;color:var(--alve-gris-ciruela)">PEDIDO {{ o.number }}</span>
+<h1 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4cqw,52px);line-height:1.02;letter-spacing:-0.025em;margin:0;text-wrap:balance">{{ thanks }}</h1>
+<p style="margin:0;font-size:17px;line-height:1.5;max-width:520px">{{ lead }}</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;background:var(--alve-rosa-glow)">
+<span style="font-size:13px;font-weight:600;letter-spacing:.12em">1 · TRANSFERÍ EL TOTAL</span>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font-size:15px">Monto exacto</span><span style="font-family:var(--font-display);font-size:34px;font-weight:500;letter-spacing:-0.02em">{{ total }}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:#FFFFFF">
+<sc-for list="{{ bank }}" as="b" hint-placeholder-count="5">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--alve-linea)">
+<span style="font-size:14px;color:var(--alve-gris-ciruela)">{{ b.k }}</span>
+<span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font-size:15px;font-weight:600;text-align:right;overflow-wrap:anywhere">{{ b.v }}</span><sc-if value="{{ b.copy }}" hint-placeholder-val="{{ true }}"><button onClick="{{ b.doCopy }}" aria-label="{{ b.aria }}" style="flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(43,30,44,0.18);background:none;font-size:13px;color:#2B1E2C;cursor:pointer">{{ b.copyLabel }}</button></sc-if></span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;background:#FFFFFF">
+<span style="font-size:13px;font-weight:600;letter-spacing:.12em">2 · MANDANOS EL COMPROBANTE</span>
+<p style="margin:0;font-size:15px;line-height:1.55;color:var(--alve-gris-ciruela)">{{ note }}</p>
+<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" size="lg" dc-props="{{ wide }}" onClick="{{ sendWa }}" hint-size="100%,60px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>Enviar comprobante por WhatsApp</x-import></sc-if>
+<sc-if value="{{ noWa }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px">Guardá el número de pedido <b>{{ o.number }}</b>: te vamos a escribir al {{ o.phone }}.</p></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:28px;background:#FFFFFF">
+<span style="font-size:13px;font-weight:600;letter-spacing:.12em">RESUMEN</span>
+<sc-for list="{{ o.lines }}" as="l" hint-placeholder-count="2">
+<div style="display:flex;gap:12px;align-items:center">
+<div style="width:52px;flex:none;font-size:6px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="{{ l.tone }}" src="{{ l.foto }}" radius="12px" label="" hint-size="52px,52px"></x-import></div>
+<span style="flex:1;min-width:0;font-size:14px;line-height:1.35"><span style="color:var(--alve-gris-ciruela)">{{ l.qty }} × {{ l.brand }}</span><br>{{ l.name }}</span>
+<span style="font-size:14px;font-weight:600;white-space:nowrap">{{ l.total }}</span>
+</div>
+</sc-for>
+<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--alve-linea);font-size:15px">
+<div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>{{ subtotal }}</span></div>
+<sc-if value="{{ hasDiscount }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between"><span>Descuento {{ o.coupon }}</span><span>− {{ discount }}</span></div></sc-if>
+<div style="display:flex;justify-content:space-between;font-weight:600"><span>Total</span><span>{{ total }}</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--alve-linea);font-size:14px;line-height:1.5"><span style="font-weight:600">Envío a {{ o.name }}</span><span style="color:var(--alve-gris-ciruela)">{{ address }}</span><span style="color:var(--alve-gris-ciruela)">{{ o.deliveryLabel }} · el envío lo pagás a la transportadora.</span></div>
+</div>
+<div style="display:flex;justify-content:center"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="secondary" onClick="{{ onHome }}" hint-size="220px,52px">Seguir mirando</x-import></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { copied: '' };
+  copy(k, v) {
+    const done = () => { this.setState({ copied: k }); setTimeout(() => this.setState(s => s.copied === k ? { copied: '' } : null), 1800); };
+    try { navigator.clipboard.writeText(v).then(done, done); } catch (e) { done(); }
+  }
+  renderVals() {
+    const o = this.props.order || { lines: [] };
+    const cfg = this.props.cfg || ALVE.DEF, fmt = this.props.fmt || ALVE.fmt;
+    const rows = [
+      ['Banco', cfg.bank, false], ['Titular', cfg.holder, false], ['Cuenta', cfg.account, true],
+      ['C.I. / RUC', cfg.ci, true], ['Alias', cfg.alias, true]
+    ].filter(r => r[1]);
+    const hasWa = ALVE.tel(cfg.whatsapp).length === 9;
+    const productos = (o.lines || []).map(l => l.qty + ' × ' + l.brand + ' ' + l.name).join(', ');
+    const msg = ALVE.plantilla(cfg.msgNew || ALVE.DEF.msgNew, { nombre: (o.name || '').split(' ')[0], pedido: o.number, total: fmt(o.total || 0), productos });
+    return {
+      o, thanks: cfg.thanks || '¡Gracias por tu pedido!',
+      lead: 'Ya lo registramos. Para que lo preparemos, transferí el total y mandanos el comprobante.',
+      total: fmt(o.total || 0), subtotal: fmt(o.subtotal || 0), discount: fmt(o.discount || 0), hasDiscount: (o.discount || 0) > 0,
+      bank: rows.map(([k, v, c]) => ({ key: k, k, v, copy: c, aria: 'Copiar ' + k, copyLabel: this.state.copied === k ? 'Copiado' : 'Copiar', doCopy: () => this.copy(k, String(v).replace(/\s/g, k === 'Alias' ? ' ' : '')) })),
+      note: cfg.transferNote || ALVE.DEF.transferNote,
+      hasWa, noWa: !hasWa, sendWa: () => ALVE.abrir(ALVE.wa(cfg.whatsapp, msg)),
+      address: [o.address, o.city].filter(Boolean).join(', ') + (o.reference ? ' (' + o.reference + ')' : ''),
+      wide: { style: { width: '100%' } }, onHome: this.props.onHome
+    };
+  }
+}
+</script>
+</body>
+</html>

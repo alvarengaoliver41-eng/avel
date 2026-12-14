@@ -1,0 +1,16 @@
+/* alve · radios, espaciado, bordes */
+:root{
+  --alve-radio-tarjeta:24px;
+  --alve-radio-pildora:999px;
+  --radius-card:var(--alve-radio-tarjeta);
+  --radius-photo:var(--alve-radio-tarjeta);
+  --radius-pill:var(--alve-radio-pildora);
+  --radius-photo-post:48px;
+  --border-hairline:1px solid var(--border-subtle);
+  --border-outline:1.5px solid var(--border-strong);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--space-9:72px;--space-10:96px;
+  --shadow-none:none;
+  --ease-soft:cubic-bezier(.2,.7,.2,1);
+  --duration-fast:150ms;
+  --duration-base:240ms;
+}

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="/_ds/alve/styles.css">
+<script src="/_ds/alve/_ds_bundle.js"></script>
+</helmet>
+<div data-screen-label="02 Producto" style="color:var(--alve-ciruela);font-family:var(--font-body)">
+<div style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding:14px clamp(20px,5cqw,72px) 0;display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--alve-gris-ciruela)"><button onClick="{{ onHome }}" style="border:0;background:none;padding:0;font-size:13px;color:var(--alve-gris-ciruela);cursor:pointer">Inicio</button><span>/</span><button onClick="{{ goNeed }}" style="border:0;background:none;padding:0;font-size:13px;color:var(--alve-gris-ciruela);cursor:pointer">{{ needLabel }}</button><span>/</span><span style="color:var(--alve-ciruela)">{{ p.name }}</span></div>
+
+<section style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding:14px clamp(20px,5cqw,72px) 0;display:flex;flex-wrap:wrap;gap:clamp(24px,4.4cqw,80px);align-items:flex-start">
+<div style="flex:1.15 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px;position:{{ galPos }};top:{{ galTop }}">
+<div onClick="{{ openZoom }}" style="position:relative;font-size:15px;cursor:{{ zoomCursor }}">
+<x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="{{ cur.tone }}" src="{{ cur.src }}" alt="{{ alt }}" radius="28px" label="" hint-size="100%,400px"></x-import>
+<sc-if value="{{ hasWas }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:16px;left:16px;height:30px;padding:0 12px;border-radius:999px;background:var(--alve-blanco);font-size:13px;font-weight:600;line-height:30px">{{ off }}</span></sc-if>
+<sc-if value="{{ hasPhotos }}" hint-placeholder-val="{{ true }}"><span aria-label="Ampliar" style="position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:999px;background:var(--alve-blanco);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M11 8v6M8 11h6"></path></svg></span></sc-if>
+<sc-if value="{{ showArrows }}" hint-placeholder-val="{{ false }}"><button onClick="{{ prevImgStop }}" aria-label="Foto anterior" style="position:absolute;left:10px;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:999px;background:var(--alve-blanco);display:grid;place-items:center;cursor:pointer;color:var(--alve-ciruela)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button><button onClick="{{ nextImgStop }}" aria-label="Foto siguiente" style="position:absolute;right:10px;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:999px;background:var(--alve-blanco);display:grid;place-items:center;cursor:pointer;color:var(--alve-ciruela)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></sc-if>
+<sc-if value="{{ multi }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;bottom:14px;right:14px;height:28px;padding:0 12px;border-radius:999px;background:var(--alve-blanco);font-size:12px;font-weight:500;line-height:28px">{{ counter }}</span></sc-if>
+</div>
+<sc-if value="{{ showThumbs }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+<sc-for list="{{ thumbs }}" as="t" hint-placeholder-count="5">
+<button onClick="{{ t.pick }}" aria-label="{{ t.aria }}" style="position:relative;padding:0;border:2px solid {{ t.border }};border-radius:16px;background:none;cursor:pointer;font-size:0;overflow:hidden">
+<x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="{{ t.tone }}" src="{{ t.src }}" radius="13px" label="" hint-size="100%,64px"></x-import>
+</button>
+</sc-for>
+</div></sc-if>
+</div>
+
+<div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--alve-gris-ciruela)">{{ p.brand }}</span>
+<h1 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,3.6cqw,56px);line-height:1.02;letter-spacing:-0.025em;margin:0;text-wrap:balance">{{ p.name }}</h1>
+<p style="font-size:18px;line-height:1.45;margin:0">{{ p.short }}</p>
+<sc-if value="{{ hasRevs }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goReviews }}" style="align-self:flex-start;display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;cursor:pointer;color:var(--alve-gris-ciruela);font-size:14px"><span style="display:flex;gap:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></span><span style="text-decoration:underline;text-underline-offset:3px">{{ revCountLabel }}</span></button></sc-if>
+</div>
+<sc-if value="{{ hasBenefits }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px;margin-top:-6px"><sc-for list="{{ benefits }}" as="b" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:22px;height:22px;flex:none;border-radius:999px;background:var(--alve-menta);display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ b.t }}</span></sc-for></div></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px">
+<span style="font-family:var(--font-display);font-size:38px;font-weight:500;letter-spacing:-0.02em">{{ price }}</span>
+<sc-if value="{{ hasWas }}" hint-placeholder-val="{{ true }}"><span style="font-size:17px;color:var(--alve-gris-ciruela);text-decoration:line-through">{{ was }}</span></sc-if>
+<span style="flex-basis:100%;font-size:13px;color:var(--alve-gris-ciruela)">{{ sizeLine }}</span>
+</div>
+
+<sc-if value="{{ showSkin }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:20px;background:var(--alve-blanco)">
+<span style="font-size:14px;font-weight:500">¿Es para tu piel? Tocá la tuya.</span>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ skinQ }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font-size:14px;cursor:pointer">{{ c.label }}</button></sc-for></div>
+<sc-if value="{{ hasFit }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:{{ fit.bg }};font-size:14px;line-height:1.5"><b style="font-weight:600;flex:none">{{ fit.title }}</b><span>{{ fit.text }}</span></div></sc-if>
+</div></sc-if>
+<sc-if value="{{ hasOptions }}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14px;font-weight:500">Elegí cómo llevarlo</span>
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="2">
+<button onClick="{{ o.pick }}" role="radio" style="display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;border:1.5px solid {{ o.border }};background:{{ o.bg }};text-align:left;cursor:pointer;color:var(--alve-ciruela)">
+<span style="width:22px;height:22px;box-sizing:border-box;border-radius:999px;border:1.5px solid #2B1E2C;display:grid;place-items:center;flex:none"><span style="width:12px;height:12px;border-radius:999px;background:{{ o.dot }}"></span></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">{{ o.title }}</span><span style="font-size:13px;line-height:1.4;color:var(--alve-gris-ciruela)">{{ o.sub }}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none"><span style="font-size:15px;font-weight:600">{{ o.price }}</span><sc-if value="{{ o.hasSave }}" hint-placeholder-val="{{ false }}"><span style="height:24px;padding:0 10px;border-radius:999px;background:var(--alve-menta);font-size:12px;font-weight:600;line-height:24px;white-space:nowrap">{{ o.save }}</span></sc-if></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display:flex;gap:10px;align-items:center">
+<div style="display:flex;align-items:center;height:60px;flex:none;border:1px solid var(--alve-linea);background:var(--alve-blanco);border-radius:999px">
+<button onClick="{{ dec }}" aria-label="Restar" style="width:48px;height:58px;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14"></path></svg></button>
+<span style="min-width:22px;text-align:center;font-size:17px;font-weight:500">{{ qty }}</span>
+<button onClick="{{ inc }}" aria-label="Sumar" style="width:48px;height:58px;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M12 5v14"></path></svg></button>
+</div>
+<x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" size="lg" dc-props="{{ grow }}" onClick="{{ addMain }}" hint-size="100%,60px">{{ addLabel }}</x-import>
+</div>
+<sc-if value="{{ lowStock }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-12px;font-size:13px;color:var(--alve-gris-ciruela)">{{ lowStockText }}</span></sc-if>
+
+<div style="display:flex;flex-direction:column;gap:14px;padding:18px 20px;border-radius:20px;background:var(--alve-blanco);font-size:14px;line-height:1.45">
+<div style="display:flex;gap:12px;align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="flex:none;margin-top:1px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><span><b style="font-weight:600">{{ orig.b }}</b> <span style="color:var(--alve-gris-ciruela)">{{ orig.t }}</span></span></div>
+<div style="display:flex;gap:12px;align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="flex:none;margin-top:1px"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg><span><b style="font-weight:600">{{ camb.b }}</b> <span style="color:var(--alve-gris-ciruela)">{{ camb.t }}</span> <button onClick="{{ goPolicy }}" style="border:0;background:none;padding:0;font-size:14px;color:var(--alve-ciruela);text-decoration:underline;text-underline-offset:3px;cursor:pointer">Ver política</button></span></div>
+<div style="display:flex;gap:12px;align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span><b style="font-weight:600">{{ horario }}.</b> <span style="color:var(--alve-gris-ciruela)">Lo enviamos con la transportadora que elijas.</span></span></div>
+<div style="display:flex;gap:12px;align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="flex:none;margin-top:1px"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg><span><b style="font-weight:600">Pagás seguro.</b> <span style="color:var(--alve-gris-ciruela)">{{ payLine }}</span></span></div>
+</div>
+<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="secondary" dc-props="{{ wide }}" onClick="{{ askWa }}" hint-size="100%,52px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>Consultanos por WhatsApp</x-import></sc-if>
+
+<sc-if value="{{ showRev }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goReviews }}" style="display:flex;gap:14px;align-items:center;padding:14px;border:0;border-radius:20px;background:var(--alve-rosa-glow);text-align:left;cursor:pointer;color:var(--alve-ciruela)"><sc-if value="{{ feat.hasFoto }}" hint-placeholder-val="{{ true }}"><div style="width:64px;flex:none;font-size:8px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="blanco" src="{{ feat.foto }}" radius="14px" label="" hint-size="64px,64px"></x-import></div></sc-if><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:14px;line-height:1.45">“{{ feat.text }}”</span><span style="font-size:12px">{{ feat.who }}</span></span></button></sc-if>
+<div style="border-top:1px solid var(--alve-linea);margin-top:8px">
+<div style="border-bottom:1px solid var(--alve-linea)">
+<button onClick="{{ acc.que.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:-0.01em;text-align:left">Qué hace<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="transform:rotate({{ acc.que.rot }});transition:transform 200ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ acc.que.open }}" hint-placeholder-val="{{ true }}"><div style="padding:0 0 22px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.6"><p style="margin:0;white-space:pre-line">{{ d.que }}</p><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ d.results }}" as="r" hint-placeholder-count="3"><span style="height:34px;padding:0 14px;border-radius:999px;background:var(--alve-blanco);font-size:14px;line-height:34px">{{ r.t }}</span></sc-for></div></div></sc-if>
+</div>
+<sc-if value="{{ hasPiel }}" hint-placeholder-val="{{ true }}"><div style="border-bottom:1px solid var(--alve-linea)">
+<button onClick="{{ acc.piel.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:-0.01em;text-align:left">Para qué tipo de piel<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="transform:rotate({{ acc.piel.rot }});transition:transform 200ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ acc.piel.open }}" hint-placeholder-val="{{ false }}"><div style="padding:0 0 22px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.6"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ skinTags }}" as="s" hint-placeholder-count="3"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Tag" tone="menta" hint-size="80px,38px">{{ s.t }}</x-import></sc-for></div><p style="margin:0;color:var(--alve-gris-ciruela)">{{ d.piel }}</p></div></sc-if>
+</div></sc-if>
+<sc-if value="{{ hasIng }}" hint-placeholder-val="{{ true }}"><div style="border-bottom:1px solid var(--alve-linea)">
+<button onClick="{{ acc.ing.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:-0.01em;text-align:left">Ingredientes clave<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="transform:rotate({{ acc.ing.rot }});transition:transform 200ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ acc.ing.open }}" hint-placeholder-val="{{ false }}"><div style="padding:0 0 22px;display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.55"><sc-for list="{{ d.ing }}" as="i" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:10px 1fr;gap:4px 14px;align-items:baseline"><span style="width:10px;height:10px;border-radius:999px;background:var(--alve-rosa-glow);align-self:center"></span><span style="font-weight:600">{{ i.n }}</span><span></span><span style="color:var(--alve-gris-ciruela)">{{ i.t }}</span></div></sc-for><span style="font-size:13px;color:var(--alve-gris-ciruela)">La lista completa de ingredientes (INCI) está en el envase.</span></div></sc-if>
+</div></sc-if>
+<sc-if value="{{ hasUso }}" hint-placeholder-val="{{ true }}"><div style="border-bottom:1px solid var(--alve-linea)">
+<button onClick="{{ acc.uso.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:-0.01em;text-align:left">Cómo usarlo<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="transform:rotate({{ acc.uso.rot }});transition:transform 200ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ acc.uso.open }}" hint-placeholder-val="{{ false }}"><div style="padding:0 0 22px;display:flex;flex-direction:column;gap:16px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+<sc-for list="{{ d.uso }}" as="u" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--alve-blanco)">
+<span style="width:44px;height:44px;border-radius:999px;background:{{ u.bg }};display:grid;place-items:center">
+<sc-if value="{{ u.isHand }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"></path><path d="M14 10V4a2 2 0 0 0-4 0v2"></path><path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg></sc-if>
+<sc-if value="{{ u.isFlip }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg></sc-if>
+<sc-if value="{{ u.isDrop }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path></svg></sc-if>
+<sc-if value="{{ u.isSun }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg></sc-if>
+</span>
+<span style="font-size:12px;font-weight:500;color:var(--alve-gris-ciruela)">{{ u.n }}</span>
+<span style="font-size:15px;font-weight:600;line-height:1.3">{{ u.title }}</span>
+<span style="font-size:14px;line-height:1.5;color:var(--alve-gris-ciruela)">{{ u.text }}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ hasFreq }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;line-height:1.55;color:var(--alve-gris-ciruela)">{{ d.freq }}</p></sc-if>
+</div></sc-if>
+</div></sc-if>
+<div style="border-bottom:1px solid var(--alve-linea)">
+<button onClick="{{ acc.paso.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:-0.01em;text-align:left">En qué paso de tu rutina va<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="transform:rotate({{ acc.paso.rot }});transition:transform 200ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ acc.paso.open }}" hint-placeholder-val="{{ false }}"><div style="padding:4px 0 24px;display:flex;flex-direction:column;gap:16px">
+<div style="position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">
+<span style="position:absolute;left:10%;right:10%;top:17px;height:2px;background:var(--alve-linea)"></span>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="5"><div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="width:36px;height:36px;border-radius:999px;background:{{ s.bg }};border:1.5px solid {{ s.border }};box-sizing:border-box;display:grid;place-items:center;font-size:14px;font-weight:600">{{ s.n }}</span><span style="font-size:12px;font-weight:{{ s.weight }}">{{ s.label }}</span></div></sc-for>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.55">{{ d.paso }}</p>
+</div></sc-if>
+</div>
+<div style="border-bottom:1px solid var(--alve-linea)">
+<button onClick="{{ acc.faq.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0;border:0;background:none;cursor:pointer;color:var(--alve-ciruela);font-family:var(--font-display);font-size:21px;font-weight:500;letter-spacing:-0.01em;text-align:left">Preguntas frecuentes<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style="transform:rotate({{ acc.faq.rot }});transition:transform 200ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ acc.faq.open }}" hint-placeholder-val="{{ false }}"><div style="padding:0 0 22px;display:flex;flex-direction:column;gap:16px"><sc-for list="{{ faq }}" as="q" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.55"><span style="font-weight:600">{{ q.q }}</span><span style="color:var(--alve-gris-ciruela)">{{ q.a }}</span></div></sc-for></div></sc-if>
+</div>
+</div>
+</div>
+</section>
+
+<sc-if value="{{ showComps }}" hint-placeholder-val="{{ true }}">
+<section style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(72px,8cqw,128px) clamp(20px,5cqw,72px) 0">
+<div style="margin-bottom:clamp(20px,2.4cqw,32px)"><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">COMPLETÁ TU RUTINA</span><h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(30px,3.2cqw,46px);line-height:1.02;letter-spacing:-0.025em;margin:8px 0 0">Va perfecto con esto.</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+<sc-for list="{{ comps }}" as="c" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:24px;background:var(--alve-blanco)">
+<button onClick="{{ c.open }}" style="width:92px;flex:none;padding:0;border:0;background:none;cursor:pointer;font-size:10px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="{{ c.tone }}" src="{{ c.foto }}" radius="16px" label="" hint-size="92px,92px"></x-import></button>
+<button onClick="{{ c.open }}" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--alve-ciruela)"><span style="font-size:12px;color:var(--alve-gris-ciruela)">{{ c.step }}</span><span style="font-size:15px;font-weight:500;line-height:1.3">{{ c.name }}</span><span style="font-size:15px;font-weight:600;margin-top:2px">{{ c.price }}</span></button>
+<button onClick="{{ c.add }}" aria-label="{{ c.aria }}" style="width:48px;height:48px;flex:none;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};cursor:pointer;display:grid;place-items:center">
+<sc-if value="{{ c.added }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+<sc-if value="{{ c.notAdded }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M12 5v14"></path></svg></sc-if>
+</button>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<section ref="{{ revRef }}" style="max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(72px,8cqw,128px) clamp(20px,5cqw,72px) 0">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 24px;margin-bottom:clamp(20px,2.4cqw,32px)">
+<div><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">RESEÑAS</span><h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(30px,3.2cqw,46px);line-height:1.02;letter-spacing:-0.025em;margin:8px 0 0">{{ revTitle }}</h2></div>
+<sc-if value="{{ hasRevs }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px;max-width:100%"><span style="font-size:13px;color:var(--alve-gris-ciruela)">Filtrá por tu tipo de piel</span><div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:2px"><sc-for list="{{ skinChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font-size:14px;cursor:pointer">{{ c.label }}</button></sc-for></div></div></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+<sc-for list="{{ revs }}" as="r" hint-placeholder-count="4">
+<article style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:24px;background:var(--alve-blanco)">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;gap:2px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="#E79AB0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></span><sc-if value="{{ r.hasSkin }}" hint-placeholder-val="{{ true }}"><span style="height:26px;padding:0 10px;border-radius:999px;background:var(--alve-menta);font-size:12px;line-height:26px">Piel {{ r.skinLower }}</span></sc-if></div>
+<sc-if value="{{ r.photo }}" hint-placeholder-val="{{ false }}"><div style="width:96px;font-size:9px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="rosa" src="{{ r.foto }}" radius="14px" label="" hint-size="96px,96px"></x-import></div></sc-if>
+<p style="margin:0;font-size:15px;line-height:1.55">{{ r.text }}</p>
+<span style="font-size:13px;color:var(--alve-gris-ciruela)">{{ r.who }}</span>
+</article>
+</sc-for>
+<sc-if value="{{ noRevs }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px;border-radius:24px;background:var(--alve-blanco);font-size:15px;line-height:1.6;color:var(--alve-gris-ciruela)">{{ noRevsText }}</p></sc-if>
+</div>
+</section>
+
+<sc-if value="{{ isMobile }}" hint-placeholder-val="{{ true }}">
+<div style="height:96px"></div>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--alve-blanco);border-top:1px solid var(--alve-linea);padding:10px 16px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:12px;color:var(--alve-gris-ciruela);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ barName }}</span><span style="font-size:19px;font-weight:600">{{ barPrice }}</span></div>
+<x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" onClick="{{ addMain }}" dc-props="{{ barBtn }}" hint-size="190px,52px">{{ barLabel }}</x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ zoom }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:70;background:var(--alve-leche-rosada);display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;font-size:14px"><span>{{ counter }} · Tocá la foto para acercar</span><button onClick="{{ closeZoom }}" aria-label="Cerrar" style="width:48px;height:48px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--alve-ciruela)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 16px 16px;gap:12px">
+<sc-if value="{{ multi }}" hint-placeholder-val="{{ true }}"><button onClick="{{ prevImg }}" aria-label="Anterior" style="width:48px;height:48px;flex:none;border-radius:999px;border:0;background:var(--alve-blanco);display:grid;place-items:center;cursor:pointer;color:var(--alve-ciruela)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button></sc-if>
+<div onClick="{{ toggleScale }}" style="height:100%;max-height:900px;aspect-ratio:1/1;max-width:calc(100% - 120px);border-radius:28px;overflow:hidden;cursor:{{ zCursor }};font-size:16px"><div style="width:100%;height:100%;transform:scale({{ zScale }});transition:transform 240ms cubic-bezier(.2,.7,.2,1)"><x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" tone="{{ cur.tone }}" src="{{ cur.src }}" alt="{{ alt }}" radius="0" label="" height="100%" hint-size="100%,100%"></x-import></div></div>
+<sc-if value="{{ multi }}" hint-placeholder-val="{{ true }}"><button onClick="{{ nextImg }}" aria-label="Siguiente" style="width:48px;height:48px;flex:none;border-radius:999px;border:0;background:var(--alve-blanco);display:grid;place-items:center;cursor:pointer;color:var(--alve-ciruela)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const STEPS = ['Limpieza', 'Tónico', 'Sérum', 'Crema', 'Protector'];
+const ICONS = ['hand', 'flip', 'drop', 'sun'];
+
+class Component extends DCLogic {
+  state = { img: 0, zoom: false, zScale: 1, qty: 1, opt: 'solo', open: { que: true }, skin: 'Todas', added: {}, skinQ: null };
+  revRef = React.createRef();
+
+  componentDidUpdate(prev) {
+    const a = prev.product && prev.product.id, b = this.props.product && this.props.product.id;
+    if (a && b && a !== b) this.setState({ img: 0, qty: 1, opt: 'solo', added: {}, skinQ: null, open: { que: true } });
+  }
+
+  scrollTo(ref) {
+    const el = ref.current; if (!el) return;
+    let sc = el.parentElement;
+    while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    if (!sc) return;
+    let y = 0, n = el;
+    while (n && n !== sc) { y += n.offsetTop; n = n.offsetParent; }
+    sc.scrollTo({ top: Math.max(0, y - 40), behavior: 'smooth' });
+  }
+
+  renderVals() {
+    const P = this.props.products || [];
+    const packs = this.props.packs || [];
+    const p = this.props.product || P[0];
+    const fmt = this.props.fmt || ALVE.fmt;
+    const inCart = this.props.inCart || {};
+    const onAdd = this.props.onAdd || (() => {});
+    const onInfo = this.props.onInfo || (() => {});
+    const cfp = this.props.cfg || ALVE.DEF;
+    const s = this.state;
+    const byId = id => P.find(x => x.id === id);
+    const fotos = (p.fotos || []).filter(Boolean);
+    const media = fotos.length ? fotos.map((src, i) => ({ src, tone: i % 2 ? 'menta' : 'rosa' })) : [{ src: '', tone: p.tone || 'rosa' }];
+    const img = Math.min(s.img, media.length - 1);
+    const cur = media[img];
+    const dt = p.detalle || {};
+    const results = (dt.results || []).filter(Boolean);
+    const ing = (dt.ing || []).filter(x => x && x[0]);
+    const uso = (dt.uso || []).map(u => Array.isArray(u) ? u : [null, '', u]).filter(u => u[2] || u[1]);
+    const d = {
+      que: dt.que || p.short, results: results.map(t => ({ key: t, t })),
+      piel: dt.piel || '', ing: ing.map(([n, t]) => ({ key: n, n, t })),
+      uso: uso.map(([k, title, text], i) => { const ic = k || ICONS[i % 4]; return { key: i, n: 'Paso ' + (i + 1), title: title || '', text, isHand: ic === 'hand', isFlip: ic === 'flip', isDrop: ic === 'drop', isSun: ic === 'sun', bg: i % 2 ? '#A8D0C2' : '#E79AB0' }; }),
+      freq: dt.freq || '', paso: dt.paso || 'Va en el paso ' + p.step + ' de tu rutina: ' + (p.stepName || '').toLowerCase() + '.'
+    };
+    const pk = cfp.pPack !== false ? packs.find(k => k.items.includes(p.id) && k.stock > 0) : null;
+    const options = [{ key: 'solo', title: 'Solo este producto', sub: p.size || p.short, price: fmt(p.price), hasSave: false }];
+    if (pk) options.push({ key: pk.id, title: pk.name + ' · ' + pk.items.length + ' productos', sub: 'Con ' + pk.items.filter(i => i !== p.id).map(i => { const x = byId(i); return x ? x.brand + ' ' + x.name.split(' ').slice(0, 2).join(' ') : ''; }).filter(Boolean).join(' y '), price: fmt(pk.price), hasSave: pk.save > 0, save: 'Ahorrás ' + fmt(pk.save) });
+    const optV = options.map(o => { const on = s.opt === o.key; return { ...o, bg: on ? '#FFFFFF' : 'transparent', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.14)', dot: on ? '#2B1E2C' : 'transparent', pick: () => this.setState({ opt: o.key, qty: 1 }) }; });
+    const isPack = s.opt !== 'solo' && pk;
+    const unit = isPack ? pk.price : p.price;
+    const maxQ = isPack ? pk.stock : p.stock;
+    const out = maxQ <= 0;
+    const addMain = () => { if (!out) onAdd(isPack ? pk.id : p.id, s.qty); };
+    const acc = {};
+    ['que', 'piel', 'ing', 'uso', 'paso', 'faq'].forEach(k => { const o = !!s.open[k]; acc[k] = { open: o, rot: o ? '180deg' : '0deg', toggle: () => this.setState(st => ({ open: { ...st.open, [k]: !st.open[k] } })) }; });
+    // reseñas publicadas en "Tu tienda" que mencionan este producto
+    const nm = ALVE.norm(p.name);
+    const allRevs = (Array.isArray(cfp.reviews) ? cfp.reviews : []).filter(r => r && r.e === 'pub' && r.t);
+    const mine = allRevs.filter(r => r.p && (ALVE.norm(r.p).includes(nm) || nm.includes(ALVE.norm(r.p))));
+    const skinChips = ['Todas', 'Grasa', 'Mixta', 'Seca', 'Normal', 'Sensible'].map(k => { const on = s.skin === k; return { key: k, label: k, bg: on ? '#2B1E2C' : 'transparent', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.18)', go: () => this.setState({ skin: k }) }; });
+    const revs = mine.filter(r => s.skin === 'Todas' || r.s === s.skin).map((r, i) => ({ key: i, text: r.t, skinLower: (r.s || '').toLowerCase(), hasSkin: !!r.s, photo: !!r.foto, foto: r.foto || '', who: [r.n || 'Clienta', r.c, 'Compra verificada'].filter(Boolean).join(' · ') }));
+    const go = (dir) => this.setState(st => ({ img: (Math.min(st.img, media.length - 1) + dir + media.length) % media.length, zScale: 1 }));
+    const SQ = ['Grasa', 'Mixta', 'Seca', 'Normal', 'Sensible'];
+    const ps = p.skin || [];
+    const fitOk = s.skinQ && (!ps.length || ps.includes('Todas') || ps.includes(s.skinQ));
+    let fit = {};
+    if (s.skinQ) {
+      if (fitOk) fit = { bg: '#A8D0C2', title: 'Sí, es para vos.', text: 'Está pensado para piel ' + s.skinQ.toLowerCase() + '.' + (results.length ? ' Vas a notar: ' + results.map(r => r.toLowerCase()).join(', ') + '.' : '') };
+      else {
+        const alt = P.filter(x => x.id !== p.id && x.stock > 0 && (x.skin.includes(s.skinQ) || x.skin.includes('Todas'))).sort((a, b) => (b.step === p.step) - (a.step === p.step) || b.vendidos - a.vendidos)[0];
+        fit = { bg: '#F6EFF0', title: 'No es lo ideal.', text: 'Para piel ' + s.skinQ.toLowerCase() + (alt ? ' te va mejor ' + alt.brand + ' ' + alt.name + '.' : ' escribinos y te recomendamos.') + ' ¿Dudás? Escribinos.' };
+      }
+    }
+    const go1 = (dir) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); go(dir); };
+    const owned = new Set(Object.keys(inCart));
+    const comps = [1, 2, 3, 4, 5].filter(st => st !== p.step)
+      .map(st => P.filter(x => x.step === st && x.id !== p.id && x.stock > 0).sort((a, b) => (b.skin.some(k => ps.includes(k)) - a.skin.some(k => ps.includes(k))) || b.vendidos - a.vendidos)[0])
+      .filter(Boolean).sort((a, b) => (b.step === 5) - (a.step === 5) || (b.step === 1) - (a.step === 1)).slice(0, 3).sort((a, b) => a.step - b.step);
+    const feat = mine[0] || null;
+    const split = (txt, def) => { const t = String(txt || def); const i = t.indexOf('.'); return i > 0 && i < t.length - 1 ? { b: t.slice(0, i + 1), t: t.slice(i + 1).trim() } : { b: t, t: '' }; };
+    const hasWa = ALVE.tel(cfp.whatsapp).length === 9;
+    return {
+      showSkin: cfp.pSkinCheck !== false && ps.length > 0, showRev: cfp.pReview !== false && !!feat,
+      feat: feat ? { text: feat.t, who: [feat.n || 'Clienta', feat.s ? 'piel ' + feat.s.toLowerCase() : '', 'compra verificada'].filter(Boolean).join(' · '), foto: feat.foto || '', hasFoto: !!feat.foto } : {},
+      benefits: results.slice(0, 3).map(t => ({ key: t, t })), hasBenefits: results.length > 0,
+      skinQ: SQ.map(k => { const on = s.skinQ === k; return { key: k, label: k, bg: on ? '#2B1E2C' : 'transparent', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.18)', go: () => this.setState({ skinQ: k }) }; }),
+      hasFit: !!s.skinQ, fit,
+      multi: media.length > 1, showThumbs: !this.props.isMobile && media.length > 1, showArrows: !!this.props.isMobile && media.length > 1,
+      hasPhotos: fotos.length > 0, zoomCursor: fotos.length ? 'zoom-in' : 'default',
+      prevImgStop: go1(-1), nextImgStop: go1(1),
+      faq: (cfp.faq || []).filter(f => f && f.q).map(f => ({ key: f.q, q: f.q, a: f.a })),
+      p, d, acc, cur, alt: p.brand + ' ' + p.name,
+      hasPiel: !!d.piel || ps.length > 0, hasIng: ing.length > 0, hasUso: uso.length > 0, hasFreq: !!d.freq,
+      needLabel: ALVE.needLabel(p.need), goNeed: () => this.props.onNeed && p.need !== 'todas' ? this.props.onNeed(p.need) : this.props.onHome(),
+      isMobile: !!this.props.isMobile,
+      galPos: this.props.isMobile ? 'relative' : 'sticky', galTop: this.props.isMobile ? 'auto' : '100px',
+      onHome: this.props.onHome,
+      counter: (img + 1) + ' / ' + media.length,
+      thumbs: media.map((m, i) => ({ key: i, tone: m.tone, src: m.src, aria: 'Ver foto ' + (i + 1), border: i === img ? '#2B1E2C' : 'transparent', pick: () => this.setState({ img: i }) })),
+      hasWas: !!p.was && !isPack, was: p.was ? fmt(p.was) : '', off: p.was ? '−' + Math.round((1 - p.price / p.was) * 100) + '%' : '',
+      price: fmt(unit), sizeLine: (isPack ? pk.items.length + ' productos' : (p.size ? p.size + ' · ' : '')) + (isPack ? '' : 'Precio final con IVA'),
+      hasOptions: options.length > 1, options: optV,
+      qty: s.qty, inc: () => this.setState(st => ({ qty: Math.min(Math.max(1, maxQ), st.qty + 1) })), dec: () => this.setState(st => ({ qty: Math.max(1, st.qty - 1) })),
+      addLabel: out ? 'Sin stock por ahora' : isPack ? 'Agregar rutina' : 'Agregar al carrito', addMain,
+      lowStock: !out && maxQ <= 3, lowStockText: 'Quedan ' + maxQ + (maxQ === 1 ? ' unidad.' : ' unidades.'),
+      grow: { disabled: out, style: { flex: 1, minWidth: 0, padding: '0 20px' } }, wide: { style: { width: '100%' } },
+      barBtn: { disabled: out }, barLabel: out ? 'Sin stock' : 'Agregar al carrito',
+      orig: split(cfp.pOriginal, ALVE.DEF.pOriginal), camb: split(cfp.pCambios, ALVE.DEF.pCambios), goPolicy: () => onInfo('cambios'),
+      horario: cfp.horario || 'Atención por WhatsApp', payLine: 'Transferencia a ' + (cfp.bank ? 'Banco ' + cfp.bank : 'nuestra cuenta') + ', antes del envío.',
+      hasWa, askWa: () => ALVE.abrir(ALVE.wa(cfp.whatsapp, 'Hola alve, tengo una consulta sobre ' + p.brand + ' ' + p.name + '.')),
+      skinTags: ps.map(t => ({ key: t, t: t === 'Todas' ? 'Todo tipo de piel' : 'Piel ' + t.toLowerCase() })),
+      steps: STEPS.map((l, i) => { const on = i + 1 === p.step; return { key: i, n: i + 1, label: l, bg: on ? '#E79AB0' : '#FFFFFF', border: on ? '#E79AB0' : 'rgba(43,30,44,0.14)', weight: on ? 600 : 400 }; }),
+      showComps: cfp.pRoutine !== false && comps.length > 0,
+      comps: comps.map(c => { const added = !!inCart[c.id] || !!s.added[c.id] || owned.has(c.id); return { key: c.id, name: c.brand + ' ' + c.name, step: 'Paso ' + c.step + ' · ' + c.stepName, price: fmt(c.price), tone: c.tone, foto: c.foto, added, notAdded: !added, aria: added ? 'Agregado' : 'Agregar ' + c.name, bg: added ? '#A8D0C2' : 'transparent', border: added ? '#A8D0C2' : '#2B1E2C', fg: '#2B1E2C', add: () => { if (!added) { onAdd(c.id, 1, { silent: true }); this.setState(st => ({ added: { ...st.added, [c.id]: true } })); } }, open: () => this.props.onOpen && this.props.onOpen(c.id) }; }),
+      revRef: this.revRef, goReviews: () => this.scrollTo(this.revRef),
+      hasRevs: mine.length > 0, revCountLabel: mine.length + (mine.length === 1 ? ' reseña' : ' reseñas'),
+      revTitle: mine.length ? 'Lo que dicen de este producto' : 'Todavía no hay reseñas',
+      skinChips, revs, noRevs: revs.length === 0,
+      noRevsText: mine.length ? 'Todavía no hay reseñas de piel ' + s.skin.toLowerCase() + '. ¿Lo probaste? Contanos cómo te fue.' : 'Sé la primera en contarnos cómo te fue con este producto. Mandanos tu reseña por WhatsApp o Instagram.',
+      barName: isPack ? pk.name : p.brand + ' ' + p.name, barPrice: fmt(unit * s.qty),
+      zoom: s.zoom, zScale: s.zScale, zCursor: s.zScale > 1 ? 'zoom-out' : 'zoom-in',
+      openZoom: () => fotos.length && this.setState({ zoom: true, zScale: 1 }), closeZoom: () => this.setState({ zoom: false }),
+      toggleScale: () => this.setState(st => ({ zScale: st.zScale > 1 ? 1 : 1.8 })),
+      prevImg: () => go(-1), nextImg: () => go(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

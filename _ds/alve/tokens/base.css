@@ -1,0 +1,8 @@
+/* alve · base element styles + helper classes */
+body{margin:0;background:var(--surface-page);color:var(--text-primary);font-family:var(--font-body);font-size:var(--text-body);line-height:var(--leading-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:var(--weight-display-medium);letter-spacing:var(--tracking-display);line-height:var(--leading-title);margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:var(--text-primary);text-decoration-color:var(--brand-primary);text-underline-offset:3px}
+a:hover{color:var(--text-secondary)}
+.alve-eyebrow{font-family:var(--font-body);font-size:var(--text-eyebrow);font-weight:var(--weight-body-medium);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-secondary)}
+.alve-caption{font-size:var(--text-body);color:var(--text-secondary)}

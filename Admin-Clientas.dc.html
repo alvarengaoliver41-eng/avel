@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+<div><h1 class="ad-h1">Clientas</h1><p class="ad-muted" style="margin:6px 0 0;font-size:14px">{{ summary }}</p></div>
+<input class="ad-in" style="width:240px" value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar nombre, celular o ciudad">
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ sorts }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.go }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:14px;cursor:pointer">{{ f.label }}</button></sc-for></div>
+<div class="ad-card" style="padding:6px 20px">
+<sc-for list="{{ rows }}" as="c" hint-placeholder-count="6">
+<button onClick="{{ c.open }}" class="ad-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left;flex-wrap:wrap">
+<span style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ c.nombre }}</span><span class="ad-muted" style="font-size:13px">{{ c.tel }} · {{ c.ciudad }} · última compra {{ c.ultima }}</span></span>
+<sc-if value="{{ c.hasPiel }}" hint-placeholder-val="{{ false }}"><span class="ad-pill" style="background:#A8D0C2">Piel {{ c.piel }}</span></sc-if>
+<span style="width:110px;text-align:right;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600">{{ c.total }}</span><span class="ad-muted" style="font-size:12px">{{ c.n }}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:16px 0;font-size:15px">Las clientas aparecen acá con su primer pedido.</p></sc-if>
+</div>
+
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<div class="ad-modal" onClick="{{ close }}">
+<div class="ad-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ d.nombre }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div class="ad-card" style="display:flex;flex-direction:column;gap:6px;font-size:15px">
+<span>{{ d.tel }}</span><span class="ad-muted">{{ d.dir }}</span>
+<span>{{ d.n }} · {{ d.total }} en total</span>
+<button class="ad-btn" style="align-self:flex-start;margin-top:8px" onClick="{{ d.chat }}">Escribir por WhatsApp</button>
+</div>
+<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
+<span class="ad-lbl">Tipo de piel</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ pieles }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font:inherit;font-size:14px;cursor:pointer">{{ c.label }}</button></sc-for></div>
+<label class="ad-lbl">Notas<textarea class="ad-in" value="{{ nota }}" onChange="{{ setNota }}" onBlur="{{ saveNota }}" placeholder="Ej.: prefiere que le escriban de tarde"></textarea></label>
+<span class="ad-muted" style="font-size:12px">{{ savedText }}</span>
+</div>
+<div class="ad-card">
+<span class="ad-h2">Pedidos</span>
+<sc-for list="{{ d.pedidos }}" as="o" hint-placeholder-count="2"><div class="ad-row" style="flex-wrap:wrap"><span style="flex:1 1 200px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ o.numero }} · {{ o.when }}</span><span class="ad-muted" style="font-size:13px">{{ o.items }}</span></span><span class="ad-pill" style="background:{{ o.bg }}">{{ o.estado }}</span><span style="font-size:14px;font-weight:600">{{ o.total }}</span></div></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const EST = { nuevo: ['Nuevo', '#E79AB0'], confirmado: ['Pagado', '#F3D9A4'], enviado: ['Enviado', '#C9DDF2'], entregado: ['Entregado', '#A8D0C2'], cancelado: ['Cancelado', '#E5E0E3'] };
+class Component extends DCLogic {
+  state = { q: '', sort: 'reciente', sel: null, nota: '', saved: '' };
+  async guardar(tel, patch) {
+    try { await ALVE.admin.guardarClienta(tel, patch); this.setState({ saved: 'Guardado' }); }
+    catch (e) { this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); }
+  }
+  renderVals() {
+    const s = this.state, C = ALVE.admin.cache, fmt = ALVE.fmt;
+    const extra = {}; (C.clientas || []).forEach(c => { extra[c.telefono] = c; });
+    const by = {};
+    (C.pedidos || []).forEach(p => {
+      const c = by[p.telefono] || (by[p.telefono] = { tel: p.telefono, pedidos: [], total: 0, n: 0, last: p });
+      c.pedidos.push(p);
+      if (p.estado !== 'cancelado') { c.total += p.total; c.n++; }
+      if (new Date(p.created_at) > new Date(c.last.created_at)) c.last = p;
+    });
+    const qn = ALVE.norm(s.q), qd = s.q.replace(/\D/g, '').replace(/^0/, '');
+    let list = Object.values(by).filter(c => !qn || ALVE.norm(c.last.nombre + ' ' + c.last.ciudad).includes(qn) || (qd.length >= 3 && c.tel.includes(qd)));
+    if (s.sort === 'reciente') list.sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
+    if (s.sort === 'gasto') list.sort((a, b) => b.total - a.total);
+    if (s.sort === 'recompra') list = list.filter(c => c.n >= 2).sort((a, b) => b.n - a.n);
+    const sel = s.sel ? by[s.sel] : null;
+    const ex = sel ? (extra[sel.tel] || {}) : {};
+    const all = Object.values(by);
+    return {
+      summary: all.length + ' clientas · ' + all.filter(c => c.n >= 2).length + ' volvieron a comprar',
+      q: s.q, setQ: e => this.setState({ q: e.target.value }),
+      sorts: [['reciente', 'Más recientes'], ['gasto', 'Las que más compran'], ['recompra', 'Volvieron a comprar']].map(([k, label]) => { const on = s.sort === k; return { key: k, label, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', go: () => this.setState({ sort: k }) }; }),
+      rows: list.slice(0, 300).map(c => ({ key: c.tel, nombre: c.last.nombre, tel: ALVE.telLindo(c.tel), ciudad: c.last.ciudad, ultima: ALVE.hace(c.last.created_at), total: fmt(c.total), n: c.n + (c.n === 1 ? ' pedido' : ' pedidos'), piel: (extra[c.tel] || {}).piel || '', hasPiel: !!(extra[c.tel] || {}).piel, open: () => this.setState({ sel: c.tel, nota: (extra[c.tel] || {}).nota || '', saved: '' }) })),
+      empty: all.length === 0,
+      hasSel: !!sel,
+      d: sel ? {
+        nombre: sel.last.nombre, tel: ALVE.telLindo(sel.tel), dir: [sel.last.direccion, sel.last.ciudad].filter(Boolean).join(', '),
+        n: sel.n + (sel.n === 1 ? ' pedido' : ' pedidos'), total: fmt(sel.total), chat: () => ALVE.abrir(ALVE.wa(sel.tel, 'Hola ' + sel.last.nombre.split(' ')[0] + ', te escribimos de alve.')),
+        pedidos: sel.pedidos.map(p => ({ key: p.id, numero: p.numero, when: ALVE.cuando(p.created_at), items: (p.items || []).map(l => l.cantidad + ' × ' + l.nombre).join(', '), estado: EST[p.estado][0], bg: EST[p.estado][1], total: fmt(p.total) }))
+      } : {},
+      pieles: ['Grasa', 'Mixta', 'Seca', 'Normal', 'Sensible'].map(k => { const on = ex.piel === k; return { key: k, label: k, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', go: () => this.guardar(sel.tel, { piel: on ? '' : k }) }; }),
+      nota: s.nota, setNota: e => this.setState({ nota: e.target.value, saved: '' }),
+      saveNota: () => { if (sel && s.nota !== (ex.nota || '')) this.guardar(sel.tel, { nota: s.nota }); },
+      savedText: s.saved,
+      close: () => this.setState({ sel: null }), stop: e => e.stopPropagation()
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="/_ds/alve/styles.css">
+<script src="/_ds/alve/_ds_bundle.js"></script>
+<style>
+.ck-in{width:100%;box-sizing:border-box;height:54px;padding:0 16px;border-radius:16px;border:1px solid rgba(43,30,44,0.16);background:#FFFFFF;font:inherit;font-size:16px;color:#2B1E2C;outline:none}
+.ck-in:focus{border-color:#2B1E2C}
+.ck-in.bad{border-color:#C0475E}
+textarea.ck-in{height:auto;min-height:84px;padding:14px 16px;resize:vertical;line-height:1.5}
+</style>
+</helmet>
+<div data-screen-label="03 Checkout" style="color:var(--alve-ciruela);font-family:var(--font-body)">
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<section style="max-width:640px;margin:0 auto;padding:96px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px">
+<h1 style="font-family:var(--font-display);font-weight:500;font-size:40px;letter-spacing:-0.025em;margin:0">Tu carrito está vacío</h1>
+<p style="margin:0;font-size:17px;color:var(--alve-gris-ciruela)">Elegí tus productos y volvé acá para confirmar el pedido.</p>
+<x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" onClick="{{ onBack }}" hint-size="200px,52px">Ver productos</x-import>
+</section>
+</sc-if>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+<section style="max-width:1200px;margin:0 auto;box-sizing:border-box;padding:clamp(24px,3cqw,48px) clamp(20px,5cqw,72px) 64px;display:flex;flex-wrap:wrap-reverse;gap:clamp(28px,4cqw,64px);align-items:flex-start">
+<div style="flex:1.3 1 360px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<div><h1 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,3.4cqw,50px);line-height:1.02;letter-spacing:-0.025em;margin:0">Completá tu pedido</h1><p style="margin:10px 0 0;font-size:16px;color:var(--alve-gris-ciruela)">Sin crear cuenta. Te confirmamos todo por WhatsApp.</p></div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="font-family:var(--font-display);font-weight:500;font-size:22px;margin:0">Tus datos</h2>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Nombre y apellido<input class="{{ cls.nombre }}" value="{{ f.nombre }}" onChange="{{ set.nombre }}" onBlur="{{ touch.nombre }}" autoComplete="name" placeholder="Ej.: María González"></label>
+<sc-if value="{{ err.nombre }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-8px;font-size:13px;color:#C0475E">Escribí tu nombre y apellido.</span></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Celular (WhatsApp)<input class="{{ cls.telefono }}" value="{{ f.telefono }}" onChange="{{ set.telefono }}" onBlur="{{ touch.telefono }}" inputMode="tel" autoComplete="tel" placeholder="0981 123 456"></label>
+<sc-if value="{{ err.telefono }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-8px;font-size:13px;color:#C0475E">Revisá el número: tiene que ser un celular paraguayo, como 0981 123 456.</span></sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="font-family:var(--font-display);font-weight:500;font-size:22px;margin:0">Envío</h2>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Ciudad<input class="{{ cls.ciudad }}" value="{{ f.ciudad }}" onChange="{{ set.ciudad }}" onBlur="{{ touch.ciudad }}" list="alve-ciudades" autoComplete="address-level2" placeholder="Ej.: Asunción"></label>
+<datalist id="alve-ciudades"><sc-for list="{{ cities }}" as="c" hint-placeholder-count="3"><option value="{{ c.n }}"></option></sc-for></datalist>
+<sc-if value="{{ err.ciudad }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-8px;font-size:13px;color:#C0475E">Decinos tu ciudad.</span></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Dirección<input class="{{ cls.direccion }}" value="{{ f.direccion }}" onChange="{{ set.direccion }}" onBlur="{{ touch.direccion }}" autoComplete="street-address" placeholder="Calle, número y barrio"></label>
+<sc-if value="{{ err.direccion }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-8px;font-size:13px;color:#C0475E">Escribí la dirección de entrega.</span></sc-if>
+<sc-if value="{{ showRef }}" hint-placeholder-val="{{ true }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">{{ refLabel }}<input class="{{ cls.referencia }}" value="{{ f.referencia }}" onChange="{{ set.referencia }}" onBlur="{{ touch.referencia }}" placeholder="Ej.: casa con portón blanco, frente a la plaza"></label></sc-if>
+<sc-if value="{{ err.referencia }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-8px;font-size:13px;color:#C0475E">Contanos una referencia para encontrar la casa.</span></sc-if>
+<sc-if value="{{ showCarrier }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:500">{{ carrierLabel }}</span>
+<sc-if value="{{ hasCarriers }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ carriers }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font-size:15px;cursor:pointer">{{ c.n }}</button></sc-for></div></sc-if>
+<sc-if value="{{ noCarriers }}" hint-placeholder-val="{{ false }}"><input class="{{ cls.transportadora }}" value="{{ f.transportadora }}" onChange="{{ set.transportadora }}" onBlur="{{ touch.transportadora }}" placeholder="Ej.: la que usás siempre"></sc-if>
+<sc-if value="{{ err.transportadora }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#C0475E">Elegí cómo querés que te lo enviemos.</span></sc-if>
+</div>
+</sc-if>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="font-family:var(--font-display);font-weight:500;font-size:22px;margin:0">Pago</h2>
+<div style="display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:20px;border:1.5px solid #2B1E2C;background:#FFFFFF">
+<span style="width:22px;height:22px;box-sizing:border-box;border-radius:999px;border:1.5px solid #2B1E2C;display:grid;place-items:center;flex:none;margin-top:1px"><span style="width:12px;height:12px;border-radius:999px;background:#2B1E2C"></span></span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:500">Transferencia bancaria</span><span style="font-size:14px;line-height:1.5;color:var(--alve-gris-ciruela)">{{ transferNote }}</span></span>
+</div>
+</div>
+
+<sc-if value="{{ showRemember }}" hint-placeholder-val="{{ true }}"><label style="display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer"><input type="checkbox" checked="{{ remember }}" onChange="{{ toggleRemember }}" style="width:20px;height:20px;accent-color:#2B1E2C">Recordar mis datos en este dispositivo</label></sc-if>
+
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:14px 16px;border-radius:16px;background:#FBE3E8;font-size:15px;line-height:1.5">{{ error }}</div></sc-if>
+<x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" size="lg" dc-props="{{ ctaProps }}" onClick="{{ submit }}" hint-size="100%,60px">{{ ctaLabel }}</x-import>
+<p style="margin:-14px 0 0;font-size:13px;line-height:1.5;color:var(--alve-gris-ciruela);text-align:center">Al confirmar aceptás los <button onClick="{{ onTerms }}" style="border:0;background:none;padding:0;font-size:13px;color:inherit;text-decoration:underline;cursor:pointer">términos</button>. Tus datos se usan solo para tu pedido.</p>
+</div>
+
+<aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:28px;background:#FFFFFF;position:{{ asidePos }};top:100px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:var(--font-display);font-weight:500;font-size:22px;margin:0">Tu pedido</h2><button onClick="{{ onBack }}" style="border:0;background:none;padding:0;font-size:14px;color:var(--alve-ciruela);text-decoration:underline;text-underline-offset:3px;cursor:pointer">Editar</button></div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+<div style="display:flex;gap:12px;align-items:center">
+<div style="position:relative;width:60px;flex:none;font-size:7px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="{{ l.tone }}" src="{{ l.foto }}" radius="14px" label="" hint-size="60px,60px"></x-import><span style="position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#2B1E2C;color:#F6EFF0;font-size:12px;font-weight:600;line-height:22px;text-align:center">{{ l.qty }}</span></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:12px;color:var(--alve-gris-ciruela)">{{ l.brand }}</span><span style="font-size:14px;font-weight:500;line-height:1.3">{{ l.name }}</span></div>
+<span style="font-size:14px;font-weight:600;white-space:nowrap">{{ l.total }}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ showCoupon }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--alve-linea)">
+<sc-if value="{{ noCoupon }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px"><input class="ck-in" value="{{ code }}" onChange="{{ setCode }}" onKeyDown="{{ codeKey }}" placeholder="Cupón de descuento" style="height:46px;text-transform:uppercase"><button onClick="{{ applyCode }}" style="flex:none;height:46px;padding:0 18px;border-radius:999px;border:1.5px solid #2B1E2C;background:none;font-size:15px;font-weight:500;color:#2B1E2C;cursor:pointer">{{ applyLabel }}</button></div></sc-if>
+<sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--alve-menta);font-size:14px"><span><b>{{ couponCode }}</b> · {{ couponDesc }}</span><button onClick="{{ removeCode }}" style="border:0;background:none;padding:0;font-size:13px;color:#2B1E2C;text-decoration:underline;cursor:pointer">Quitar</button></div></sc-if>
+<sc-if value="{{ hasCodeMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#C0475E">{{ codeMsg }}</span></sc-if>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--alve-linea);font-size:15px">
+<div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>{{ subtotalLabel }}</span></div>
+<sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between"><span>Descuento</span><span>− {{ discountLabel }}</span></div></sc-if>
+<div style="display:flex;justify-content:space-between;color:var(--alve-gris-ciruela)"><span>Envío</span><span>Lo pagás a la transportadora</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:1px solid var(--alve-linea);margin-top:4px"><span style="font-weight:600">Total a transferir</span><span style="font-family:var(--font-display);font-size:26px;font-weight:500">{{ totalLabel }}</span></div>
+</div>
+</aside>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const CIUDADES = ['Asunción', 'Ciudad del Este', 'San Lorenzo', 'Luque', 'Capiatá', 'Lambaré', 'Fernando de la Mora', 'Limpio', 'Ñemby', 'Encarnación', 'Mariano Roque Alonso', 'Villa Elisa', 'Pedro Juan Caballero', 'Itauguá', 'Hernandarias', 'Presidente Franco', 'Minga Guazú', 'Coronel Oviedo', 'Concepción', 'Villarrica', 'Caaguazú', 'Caacupé', 'Areguá', 'Ypacaraí', 'San Antonio', 'Itá', 'Pilar', 'Paraguarí', 'Santa Rita', 'Salto del Guairá', 'San Estanislao', 'Filadelfia', 'Ayolas', 'Carapeguá', 'J. Augusto Saldívar', 'Villa Hayes'];
+const KEY = 'alve-checkout-datos';
+const FIELDS = ['nombre', 'telefono', 'ciudad', 'direccion', 'referencia', 'transportadora'];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    const f = {}; FIELDS.forEach(k => { f[k] = typeof saved[k] === 'string' ? saved[k] : ''; });
+    this.state = { f, touched: {}, tried: false, remember: true, code: '', coupon: null, codeMsg: '', checking: false, sending: false, error: '' };
+    this.timer = null;
+  }
+  componentDidMount() { if (this.state.f.telefono) this.capture(); }
+  componentWillUnmount() { clearTimeout(this.timer); }
+
+  validos() {
+    const f = this.state.f, cfg = this.props.cfg || ALVE.DEF;
+    const ok = {
+      nombre: f.nombre.trim().length >= 3,
+      telefono: /^9\d{8}$/.test(ALVE.tel(f.telefono)),
+      ciudad: f.ciudad.trim().length >= 2,
+      direccion: f.direccion.trim().length >= 4,
+      referencia: cfg.fRef !== 'Obligatorio' || f.referencia.trim().length >= 3,
+      transportadora: cfg.carrierMode !== 'Obligatorio' || f.transportadora.trim().length >= 2
+    };
+    return ok;
+  }
+
+  // Guarda el carrito como "abandonado" (para el panel) mientras la clienta completa sus datos.
+  capture() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      const f = this.state.f, tel = ALVE.tel(f.telefono);
+      if (!/^9\d{8}$/.test(tel) || !(this.props.cartItems || []).length) return;
+      ALVE.guardarCarrito({ id: this.props.cartId, nombre: f.nombre.trim(), telefono: tel, items: this.props.cartItems, etapa: this.validos().direccion ? 'pago' : 'datos' });
+    }, 900);
+  }
+
+  setField(k, v) {
+    this.setState(st => ({ f: { ...st.f, [k]: v }, error: '' }), () => {
+      if (k === 'nombre' || k === 'telefono' || k === 'direccion') this.capture();
+      if (k === 'telefono' && this.state.coupon) this.setState({ coupon: null, codeMsg: 'Volvé a aplicar el cupón con tu número.' });
+    });
+  }
+
+  async applyCode() {
+    const code = this.state.code.trim().toUpperCase();
+    if (!code || this.state.checking) return;
+    this.setState({ checking: true, codeMsg: '' });
+    try {
+      const r = await ALVE.calcularCupon(code, this.props.subtotal || 0, ALVE.tel(this.state.f.telefono));
+      if (r && r.ok) this.setState({ coupon: r, code: '', codeMsg: '' });
+      else this.setState({ codeMsg: (r && r.msg) || 'Ese cupón no es válido.' });
+    } catch (e) {
+      this.setState({ codeMsg: ALVE.fail(e, 'No pudimos revisar el cupón. Probá de nuevo.') });
+    }
+    this.setState({ checking: false });
+  }
+
+  async submit() {
+    if (this.state.sending) return;
+    const ok = this.validos();
+    if (Object.values(ok).some(v => !v)) { this.setState({ tried: true, error: 'Revisá los datos marcados en rojo.' }); return; }
+    const f = this.state.f;
+    const info = {
+      nombre: f.nombre.trim(), telefono: ALVE.tel(f.telefono), ciudad: f.ciudad.trim(), direccion: f.direccion.trim(),
+      referencia: f.referencia.trim(), transportadora: f.transportadora.trim(), cupon: this.state.coupon ? this.state.coupon.codigo : ''
+    };
+    const cfg = this.props.cfg || ALVE.DEF;
+    try {
+      if (cfg.remember !== false && this.state.remember) localStorage.setItem(KEY, JSON.stringify({ ...f, telefono: info.telefono }));
+      else localStorage.removeItem(KEY);
+    } catch (e) { /* nada */ }
+    clearTimeout(this.timer);
+    this.setState({ sending: true, error: '' });
+    try {
+      await this.props.onConfirm(info);
+    } catch (e) {
+      this.setState({ sending: false, error: ALVE.fail(e, 'No pudimos registrar tu pedido. Intentá de nuevo o escribinos por WhatsApp.') });
+    }
+  }
+
+  renderVals() {
+    const s = this.state, cfg = this.props.cfg || ALVE.DEF, fmt = this.props.fmt || ALVE.fmt;
+    const lines = this.props.lines || [];
+    const subtotal = this.props.subtotal || 0;
+    const ok = this.validos();
+    const err = {}, cls = {}, set = {}, touch = {};
+    FIELDS.forEach(k => {
+      err[k] = !ok[k] && (s.tried || (s.touched[k] && s.f[k] !== ''));
+      cls[k] = 'ck-in' + (err[k] ? ' bad' : '');
+      set[k] = e => this.setField(k, e.target.value);
+      touch[k] = () => this.setState(st => ({ touched: { ...st.touched, [k]: true } }));
+    });
+    const discount = s.coupon ? Math.min(subtotal, s.coupon.descuento || 0) : 0;
+    const carriers = (Array.isArray(cfg.carriers) ? cfg.carriers : []).map(c => typeof c === 'string' ? c : (c && c.t) || '').filter(Boolean);
+    const mode = cfg.carrierMode || 'Opcional';
+    const refMode = cfg.fRef || 'Opcional';
+    return {
+      empty: lines.length === 0, full: lines.length > 0,
+      f: s.f, err, cls, set, touch,
+      cities: CIUDADES.map(n => ({ key: n, n })),
+      showRef: refMode !== 'No pedir', refLabel: refMode === 'Obligatorio' ? 'Referencia' : 'Referencia (opcional)',
+      showCarrier: mode !== 'No pedir', carrierLabel: mode === 'Obligatorio' ? 'Transportadora' : 'Transportadora de preferencia (opcional)',
+      hasCarriers: carriers.length > 0, noCarriers: carriers.length === 0,
+      carriers: carriers.map(n => { const on = s.f.transportadora === n; return { key: n, n, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', pick: () => this.setField('transportadora', on ? '' : n) }; }),
+      transferNote: cfg.transferNote || ALVE.DEF.transferNote,
+      showRemember: cfg.remember !== false, remember: s.remember, toggleRemember: () => this.setState(st => ({ remember: !st.remember })),
+      hasError: !!s.error, error: s.error,
+      ctaLabel: s.sending ? 'Registrando tu pedido…' : (cfg.ctaConfirm || 'Confirmar pedido') + ' · ' + fmt(subtotal - discount),
+      ctaProps: { disabled: s.sending, style: { width: '100%' } },
+      submit: () => this.submit(), onBack: this.props.onBack, onTerms: () => this.props.onInfo && this.props.onInfo('terminos'),
+      asidePos: this.props.isMobile ? 'relative' : 'sticky',
+      lines,
+      showCoupon: cfg.coupon !== false, hasCoupon: !!s.coupon, noCoupon: !s.coupon,
+      code: s.code, setCode: e => this.setState({ code: e.target.value, codeMsg: '' }), codeKey: e => { if (e.key === 'Enter') this.applyCode(); },
+      applyCode: () => this.applyCode(), applyLabel: s.checking ? '…' : 'Aplicar',
+      removeCode: () => this.setState({ coupon: null }),
+      couponCode: s.coupon ? s.coupon.codigo : '', couponDesc: s.coupon ? s.coupon.descripcion : '',
+      hasCodeMsg: !!s.codeMsg, codeMsg: s.codeMsg,
+      subtotalLabel: fmt(subtotal), discountLabel: fmt(discount), totalLabel: fmt(subtotal - discount)
+    };
+  }
+}
+</script>
+</body>
+</html>

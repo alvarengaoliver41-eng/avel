@@ -1,0 +1,28 @@
+/* alve · tipografía — Outfit (logo y títulos), Inter (textos, precios, descripciones) */
+:root{
+  --alve-fuente-titulos:"Outfit",system-ui,sans-serif;
+  --alve-fuente-textos:"Inter",system-ui,sans-serif;
+  --font-display:var(--alve-fuente-titulos);
+  --font-body:var(--alve-fuente-textos);
+  --weight-display-light:300;
+  --weight-display-regular:400;
+  --weight-display-medium:500;
+  --weight-body-regular:400;
+  --weight-body-medium:500;
+  --weight-body-semibold:600;
+  --text-display-xl:96px;
+  --text-display-l:72px;
+  --text-display-m:46px;
+  --text-display-s:28px;
+  --text-subtitle:24px;
+  --text-tagline:32px;
+  --text-body-l:18px;
+  --text-body:16px;
+  --text-caption:14px;
+  --text-eyebrow:13px;
+  --leading-display:1.0;
+  --leading-title:1.15;
+  --leading-body:1.6;
+  --tracking-display:-0.02em;
+  --tracking-eyebrow:0.2em;
+}

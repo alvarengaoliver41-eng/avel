@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="/Admin.dc.html">
+<title>Panel · alve</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/_ds/alve/assets/brand/08-icono-rosa.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+<script src="/js/config.js"></script>
+<script src="/js/alve.js"></script>
+<script src="/support.js"></script>
+</head>
+<body style="margin:0">
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="/_ds/alve/styles.css">
+<script src="/_ds/alve/_ds_bundle.js"></script>
+<style>
+body{background:#F6EFF0}
+.ad-card{background:#FFFFFF;border-radius:22px;padding:20px;box-sizing:border-box;min-width:0}
+.ad-in{width:100%;box-sizing:border-box;height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(43,30,44,0.16);background:#FFFFFF;font:inherit;font-size:15px;color:#2B1E2C;outline:none}
+.ad-in:focus{border-color:#2B1E2C}
+textarea.ad-in{height:auto;min-height:88px;padding:10px 14px;line-height:1.5;resize:vertical}
+select.ad-in{padding:0 10px}
+.ad-btn{height:42px;padding:0 18px;border-radius:999px;border:0;background:#2B1E2C;color:#F6EFF0;font:inherit;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ad-btn:disabled{opacity:.5;cursor:default}
+.ad-btn2{height:42px;padding:0 16px;border-radius:999px;border:1px solid rgba(43,30,44,0.2);background:#FFFFFF;color:#2B1E2C;font:inherit;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ad-link{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#2B1E2C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ad-danger{color:#B03A52}
+.ad-lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#2B1E2C;min-width:0}
+.ad-muted{color:#6E5F6B}
+.ad-h1{font-family:var(--font-display);font-weight:500;font-size:clamp(28px,3cqw,38px);letter-spacing:-0.02em;margin:0}
+.ad-h2{font-family:var(--font-display);font-weight:500;font-size:20px;letter-spacing:-0.01em;margin:0}
+.ad-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(43,30,44,0.08)}
+.ad-pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ad-modal{position:fixed;inset:0;z-index:80;background:rgba(43,30,44,0.35);display:flex;justify-content:flex-end}
+.ad-sheet{width:min(640px,100%);height:100%;overflow:auto;background:#F6EFF0;box-sizing:border-box;padding:20px 20px 60px;display:flex;flex-direction:column;gap:16px}
+</style>
+</helmet>
+<div style="min-height:100vh;color:var(--alve-ciruela);font-family:var(--font-body);background:#F6EFF0">
+
+<sc-if value="{{ checking }}" hint-placeholder-val="{{ false }}"><div style="min-height:100vh;display:grid;place-items:center;font-size:15px" class="ad-muted">Cargando…</div></sc-if>
+
+<sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box">
+<form onSubmit="{{ doLogin }}" class="ad-card" style="width:min(400px,100%);display:flex;flex-direction:column;gap:16px;padding:32px">
+<div style="width:120px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Logo" variant="ciruela" hint-size="120px,48px"></x-import></div>
+<h1 class="ad-h2" style="font-size:26px">Entrá al panel</h1>
+<label class="ad-lbl">Usuario<input class="ad-in" value="{{ lu }}" onChange="{{ setLu }}" autoComplete="username" autoCapitalize="none"></label>
+<label class="ad-lbl">Contraseña<input class="ad-in" type="password" value="{{ lp }}" onChange="{{ setLp }}" autoComplete="current-password"></label>
+<sc-if value="{{ hasLoginErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:14px;color:#B03A52">{{ loginErr }}</span></sc-if>
+<button type="submit" class="ad-btn" style="height:50px" disabled="{{ loggingIn }}">{{ loginLabel }}</button>
+<a href="/" style="font-size:14px;color:#6E5F6B;text-align:center">Volver a la tienda</a>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{ showApp }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;min-height:100vh">
+<sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+<nav style="width:232px;flex:none;position:sticky;top:0;height:100vh;box-sizing:border-box;padding:24px 14px;display:flex;flex-direction:column;gap:4px;background:#FFFFFF;border-right:1px solid rgba(43,30,44,0.08)">
+<div style="width:96px;margin:0 10px 22px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Logo" variant="ciruela" hint-size="96px,40px"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+<button onClick="{{ n.go }}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 14px;border:0;border-radius:12px;background:{{ n.bg }};color:#2B1E2C;font:inherit;font-size:15px;font-weight:{{ n.weight }};cursor:pointer;text-align:left">{{ n.label }}<sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="ad-pill" style="background:#E79AB0;height:22px">{{ n.badge }}</span></sc-if></button>
+</sc-for>
+<div style="flex:1"></div>
+<a href="/" target="_blank" rel="noopener" style="height:40px;padding:0 14px;display:flex;align-items:center;font-size:14px;color:#2B1E2C">Ver la tienda ↗</a>
+<button onClick="{{ logout }}" style="height:40px;padding:0 14px;border:0;background:none;font:inherit;font-size:14px;color:#6E5F6B;text-align:left;cursor:pointer">Salir ({{ who }})</button>
+</nav>
+</sc-if>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+<header style="position:sticky;top:0;z-index:40;background:#FFFFFF;border-bottom:1px solid rgba(43,30,44,0.08);display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 8px 0 16px">
+<div style="width:72px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Logo" variant="ciruela" hint-size="72px,30px"></x-import></div>
+<span style="font-size:15px;font-weight:600">{{ tabLabel }}</span>
+<button onClick="{{ toggleMenu }}" aria-label="Menú" style="width:48px;height:48px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:#2B1E2C"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+</header>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:60px 0 0 0;z-index:39;background:#FFFFFF;padding:12px;display:flex;flex-direction:column;gap:4px;overflow:auto">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="7"><button onClick="{{ n.go }}" style="display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border:0;border-radius:14px;background:{{ n.bg }};font:inherit;font-size:17px;color:#2B1E2C;cursor:pointer">{{ n.label }}<sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="ad-pill" style="background:#E79AB0">{{ n.badge }}</span></sc-if></button></sc-for>
+<a href="/" target="_blank" rel="noopener" style="height:52px;padding:0 16px;display:flex;align-items:center;font-size:16px;color:#2B1E2C">Ver la tienda ↗</a>
+<button onClick="{{ logout }}" style="height:52px;padding:0 16px;border:0;background:none;font:inherit;font-size:16px;color:#6E5F6B;text-align:left;cursor:pointer">Salir</button>
+</div>
+</sc-if>
+</sc-if>
+<main style="flex:1;min-width:0;box-sizing:border-box;padding:clamp(16px,2.4cqw,36px);max-width:1320px;width:100%">
+<sc-if value="{{ loadErr }}" hint-placeholder-val="{{ false }}"><div class="ad-card" style="margin-bottom:16px;background:#FBE3E8;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>{{ loadErrText }}</span><button class="ad-btn2" onClick="{{ reload }}">Reintentar</button></div></sc-if>
+<sc-if value="{{ t.inicio }}" hint-placeholder-val="{{ true }}"><dc-import name="Admin-Dashboard" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-go="{{ go }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{ t.pedidos }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin-Pedidos" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{ t.productos }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin-Productos" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{ t.clientas }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin-Clientas" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{ t.descuentos }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin-Descuentos" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{ t.carritos }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin-Carritos" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{ t.tienda }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin-Tienda" tick="{{ tick }}" is-mobile="{{ isMobile }}" on-toast="{{ toast }}" hint-size="100%,900px"></dc-import></sc-if>
+</main>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;max-width:calc(100% - 32px);padding:14px 20px;border-radius:16px;background:#2B1E2C;color:#F6EFF0;font-size:15px;box-shadow:0 10px 30px rgba(43,30,44,0.25)">{{ toastText }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TABS = [['inicio', 'Inicio'], ['pedidos', 'Pedidos'], ['productos', 'Productos'], ['clientas', 'Clientas'], ['descuentos', 'Descuentos y packs'], ['carritos', 'Carritos'], ['tienda', 'Tu tienda']];
+const tabFromHash = () => { const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0]; return TABS.some(t => t[0] === h) ? h : 'inicio'; };
+
+class Component extends DCLogic {
+  state = { phase: 'checking', tab: tabFromHash(), menu: false, lu: '', lp: '', loginErr: '', loggingIn: false, toast: '', w: window.innerWidth, tick: 0, loadErr: '' };
+
+  componentDidMount() {
+    this._unsub = ALVE.subscribe(() => this.setState({ tick: ALVE.admin.tick }));
+    this._hash = () => this.setState({ tab: tabFromHash(), menu: false });
+    this._rs = () => this.setState({ w: window.innerWidth });
+    window.addEventListener('hashchange', this._hash);
+    window.addEventListener('resize', this._rs);
+    ALVE.auth.init().then(u => { if (u) this.entrar(); else this.setState({ phase: 'login' }); }, () => this.setState({ phase: 'login' }));
+  }
+  componentWillUnmount() { this._unsub && this._unsub(); window.removeEventListener('hashchange', this._hash); window.removeEventListener('resize', this._rs); clearTimeout(this._tt); clearInterval(this._poll); }
+
+  async cargarTodo() {
+    const AD = ALVE.admin;
+    try {
+      await Promise.all([AD.cargarPedidos(), AD.cargarProductos(), AD.cargarPacks(), AD.cargarCupones(), AD.cargarCarritos(), AD.cargarClientas(), AD.cargarConfig(), AD.cargarEventos(ALVE.inicioDia(null, -60).toISOString())]);
+      this.setState({ loadErr: '' });
+    } catch (e) { this.setState({ loadErr: (e && e.userMessage) || 'No se pudieron cargar los datos.' }); }
+  }
+  entrar() {
+    this.setState({ phase: 'app' });
+    this.cargarTodo();
+    // pedidos y carritos nuevos cada 60 s
+    clearInterval(this._poll);
+    this._poll = setInterval(() => { if (!document.hidden) { ALVE.admin.cargarPedidos().catch(() => {}); ALVE.admin.cargarCarritos().catch(() => {}); } }, 60000);
+  }
+  async doLogin(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!this.state.lu.trim() || !this.state.lp) { this.setState({ loginErr: 'Completá usuario y contraseña.' }); return; }
+    this.setState({ loggingIn: true, loginErr: '' });
+    try { await ALVE.auth.login(this.state.lu, this.state.lp); this.setState({ lp: '', loggingIn: false }); this.entrar(); }
+    catch (err) { this.setState({ loggingIn: false, loginErr: (err && err.userMessage) || 'No se pudo entrar.' }); }
+  }
+  toast = (t) => { clearTimeout(this._tt); this.setState({ toast: t }); this._tt = setTimeout(() => this.setState({ toast: '' }), 3200); };
+  go = (k) => { location.hash = '#/' + k; this.setState({ tab: k, menu: false }); window.scrollTo(0, 0); };
+
+  renderVals() {
+    const s = this.state, C = ALVE.admin.cache;
+    const isMobile = s.w < 900;
+    const nuevos = (C.pedidos || []).filter(p => p.estado === 'nuevo').length;
+    const pend = (C.carritos || []).filter(c => c.estado === 'pendiente').length;
+    const badges = { pedidos: nuevos, carritos: pend };
+    const t = {}; TABS.forEach(([k]) => { t[k] = s.tab === k; });
+    return {
+      checking: s.phase === 'checking', showLogin: s.phase === 'login', showApp: s.phase === 'app',
+      lu: s.lu, lp: s.lp, setLu: e => this.setState({ lu: e.target.value }), setLp: e => this.setState({ lp: e.target.value }),
+      doLogin: e => this.doLogin(e), hasLoginErr: !!s.loginErr, loginErr: s.loginErr, loggingIn: s.loggingIn, loginLabel: s.loggingIn ? 'Entrando…' : 'Entrar',
+      isMobile, isDesktop: !isMobile, menu: s.menu, toggleMenu: () => this.setState({ menu: !s.menu }),
+      nav: TABS.map(([k, label]) => ({ key: k, label, go: () => this.go(k), bg: s.tab === k ? '#F6EFF0' : 'transparent', weight: s.tab === k ? 600 : 400, hasBadge: !!badges[k], badge: badges[k] || '' })),
+      tabLabel: (TABS.find(x => x[0] === s.tab) || TABS[0])[1],
+      t, tick: s.tick, go: this.go, toast: this.toast,
+      who: ALVE.auth.nombre || 'admin', logout: () => ALVE.auth.logout(),
+      loadErr: !!s.loadErr, loadErrText: s.loadErr, reload: () => this.cargarTodo(),
+      hasToast: !!s.toast, toastText: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/", "destination": "/Tienda.dc.html" },
+    { "source": "/admin", "destination": "/Admin.dc.html" }
+  ]
+}
