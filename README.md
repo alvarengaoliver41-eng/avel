@@ -80,6 +80,8 @@ En **Productos → Nuevo producto** (o al editar uno) está la caja **Completar 
 
 Usa **Pollinations** (`text.pollinations.ai`), que es gratis y no necesita clave ni cuenta. El texto del pedido y el armado de la respuesta están en `js/alve.js` (`AD.ia`). El navegador le pide directo; si esa conexión llegó al límite gratis (una respuesta cada ~45 segundos), prueba por `api/ia.js`, que reenvía el pedido desde el servidor de Vercel y solo responde a una sesión de admin. Si las dos están ocupadas y la espera es corta, reintenta sola; si no, avisa cuántos segundos esperar.
 
+**Con solo el nombre alcanza:** antes de escribir, `api/ia.js` busca el producto en **INCIDecoder** (gratis, sin clave) y le pasa a la IA la marca, el nombre exacto, la descripción y la lista real de ingredientes. El panel muestra qué producto encontró, con link; si no era ese, se escribe el nombre más completo y se vuelve a tocar. Si no lo encuentra, la ficha sale de lo que sabe la IA y el panel lo avisa. INCIDecoder no trae el tamaño (ml), así que a veces queda vacío.
+
 Al ser un servicio gratis de terceros puede cambiar sus límites o caerse; en ese caso el resto del panel sigue funcionando igual y los textos se escriben a mano.
 
 ## Medidas de las fotos

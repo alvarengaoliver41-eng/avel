@@ -266,9 +266,24 @@
   };
   const iaParse = txt => { const s = String(txt || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('sin json'); return iaNorm(JSON.parse(s.slice(a, b + 1))); };
   const dormir = ms => new Promise(r => setTimeout(r, ms));
-  AD.ia = async (texto, pista) => {
-    const p = pista || {};
-    const user = [p.marca && 'Marca: ' + p.marca, p.nombre && 'Nombre: ' + p.nombre].filter(Boolean).concat('Descripción de la dueña:\n' + String(texto).slice(0, 3000)).join('\n');
+  // Busca el producto en internet (INCIDecoder, desde /api/ia). Devuelve null si no lo encuentra.
+  AD.iaBuscar = async nombre => {
+    try {
+      const s = await sb.auth.getSession();
+      const tk = s.data && s.data.session && s.data.session.access_token;
+      const r = await fetch('/api/ia', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tk || '') }, body: JSON.stringify({ buscar: String(nombre).slice(0, 150) }) });
+      const j = await r.json().catch(() => ({}));
+      return (r.ok && j.info) || null;
+    } catch (e) { return null; }
+  };
+  AD.ia = async (texto, pista, onPaso) => {
+    const p = pista || {}, paso = t => { try { onPaso && onPaso(t); } catch (e) { /* nada */ } };
+    paso('buscando');
+    const info = await AD.iaBuscar([p.marca, p.nombre, texto].filter(Boolean).join(' ').slice(0, 150));
+    paso('escribiendo');
+    const datos = info ? '\n\nDatos reales encontrados en internet (' + info.fuente + ', ' + info.url + '). Basá los ingredientes clave y lo que hace el producto en esto; no inventes ingredientes que no estén en la lista:\n' +
+      'Marca: ' + info.marca + '\nProducto: ' + info.nombre + (info.detalle ? '\nDescripción: ' + info.detalle : '') + '\nIngredientes (INCI, en orden): ' + info.ingredientes + (info.funciones ? '\nPara qué sirve cada ingrediente: ' + info.funciones : '') : '';
+    const user = [p.marca && 'Marca: ' + p.marca, p.nombre && 'Nombre: ' + p.nombre].filter(Boolean).concat('Descripción de la dueña:\n' + String(texto).slice(0, 3000) + datos).join('\n');
     const body = { model: 'openai', messages: [{ role: 'system', content: IA_SYS }, { role: 'user', content: user }], response_format: { type: 'json_object' } };
     let espera = 0;
     const directo = async () => {
@@ -292,7 +307,7 @@
     };
     let out = await directo() || await servidor();
     if (!out && espera && espera <= 25) { await dormir(espera * 1000 + 800); espera = 0; out = await directo(); }
-    if (out) return out;
+    if (out) { out.fuente = info ? { nombre: info.marca + ' ' + info.nombre, url: info.url } : null; return out; }
     throw fail({ message: '' }, espera ? 'La IA gratis está ocupada. Esperá ' + espera + ' segundos y tocá de nuevo.' : 'La IA no respondió. Probá de nuevo en un minuto.');
   };
 

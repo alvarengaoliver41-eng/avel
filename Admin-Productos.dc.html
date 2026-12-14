@@ -36,8 +36,10 @@
 
 <div class="pn-card" style="display:flex;flex-direction:column;gap:10px;background:#FBEFF3">
 <span class="pn-h2">Completar con IA</span>
-<span class="pn-muted" style="font-size:13px;line-height:1.45">Contá el producto con tus palabras (marca, nombre, para qué sirve, tamaño). La IA escribe la ficha completa; el precio, el stock y las fotos no los toca. Revisá todo antes de guardar. Es gratis: una ficha cada 45 segundos más o menos.</span>
-<textarea class="pn-in" style="min-height:84px" value="{{ ia }}" onChange="{{ setIa }}" placeholder="Ej.: Anua Heartleaf 77% tónico calmante, 250 ml, para piel sensible y con rojeces"></textarea>
+<span class="pn-muted" style="font-size:13px;line-height:1.45">Con el nombre del producto alcanza. La IA lo busca en internet (ingredientes reales) y escribe la ficha completa; el precio, el stock y las fotos no los toca. Revisá todo antes de guardar. Es gratis: una ficha cada 45 segundos más o menos.</span>
+<textarea class="pn-in" style="min-height:84px" value="{{ ia }}" onChange="{{ setIa }}" placeholder="Ej.: COSRX Advanced Snail 96 Mucin Power Essence"></textarea>
+<sc-if value="{{ hasFuente }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.45">Datos de internet: <a href="{{ fuenteUrl }}" target="_blank" rel="noopener" style="color:#2B1E2C;font-weight:600">{{ fuenteNombre }}</a> (INCIDecoder). Si no es este producto, escribí el nombre más completo y tocá de nuevo.</div></sc-if>
+<sc-if value="{{ sinFuente }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.45;color:#8A5A1F">No lo encontré en internet: la ficha sale de lo que sabe la IA. Revisá bien los ingredientes.</div></sc-if>
 <sc-if value="{{ hasIaErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:14px;color:#B03A52">{{ iaErr }}</div></sc-if>
 <button class="pn-btn" style="height:48px" onClick="{{ runIa }}" disabled="{{ iaBusy }}">{{ iaLabel }}</button>
 </div>
@@ -105,11 +107,11 @@ const slug = t => ALVE.norm(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const n = v => Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0);
 
 class Component extends DCLogic {
-  state = { q: '', e: null, saving: false, err: '', uploading: false, ia: '', iaBusy: false, iaErr: '' };
+  state = { q: '', e: null, saving: false, err: '', uploading: false, ia: '', iaBusy: false, iaErr: '', iaPaso: '', iaFuente: null, iaHecho: false };
 
   abrir(p) {
     const d = (p && p.detalle) || {};
-    this.setState({ err: '', ia: '', iaErr: '', e: p ? {
+    this.setState({ err: '', ia: '', iaErr: '', iaFuente: null, iaHecho: false, e: p ? {
       isNew: false, id: p.id, marca: p.marca, nombre: p.nombre, corto: p.corto || '', precio: String(p.precio), tachado: p.tachado ? String(p.tachado) : '', stock: String(p.stock), alerta: String(p.alerta == null ? 3 : p.alerta), tono: p.tono || 'rosa', paso: String(p.paso || 1), tamano: p.tamano || '', orden: String(p.orden || 0),
       pieles: p.pieles || [], necesidades: p.necesidades || [], fotos: p.fotos || [], activo: p.activo !== false,
       que: d.que || '', results: (d.results || []).join('\n'), piel: d.piel || '', ing: (d.ing || []).map(x => x[0] + ': ' + (x[1] || '')).join('\n'),
@@ -138,11 +140,12 @@ class Component extends DCLogic {
   async iaCompletar() {
     const t = (this.state.ia || '').trim();
     if (!this.state.e || this.state.iaBusy) return;
-    if (t.length < 8) { this.setState({ iaErr: 'Escribí una descripción, aunque sea corta: marca, nombre y para qué sirve.' }); return; }
-    this.setState({ iaBusy: true, iaErr: '' });
+    if (t.length < 4) { this.setState({ iaErr: 'Escribí el nombre del producto.' }); return; }
+    this.setState({ iaBusy: true, iaErr: '', iaPaso: 'buscando', iaFuente: null, iaHecho: false });
     try {
       const e0 = this.state.e;
-      const r = await ALVE.admin.ia(t, { marca: e0.marca, nombre: e0.nombre });
+      const r = await ALVE.admin.ia(t, { marca: e0.marca, nombre: e0.nombre }, paso => this.setState({ iaPaso: paso }));
+      this.setState({ iaFuente: r.fuente, iaHecho: true });
       const e = this.state.e; if (!e) return;
       const keep = (cur, v) => (cur && cur.trim()) ? cur : (v || '');
       const or = (v, cur) => v || cur;
@@ -157,7 +160,7 @@ class Component extends DCLogic {
       });
       this.props.onToast && this.props.onToast('Listo. Revisá los textos y tocá Guardar.');
     } catch (err) { this.setState({ iaErr: (err && err.userMessage) || 'La IA no respondió. Probá de nuevo.' }); }
-    this.setState({ iaBusy: false });
+    this.setState({ iaBusy: false, iaPaso: '' });
   }
   async borrar() {
     const e = this.state.e; if (!e || e.isNew || this.state.saving) return;
@@ -208,7 +211,8 @@ class Component extends DCLogic {
       addFoto: () => this.addFoto(), uploadLabel: s.uploading ? 'Subiendo…' : '+ Agregar foto',
       toggleActivo: () => this.upd({ activo: !e.activo }),
       ia: s.ia, setIa: ev => this.setState({ ia: ev.target.value, iaErr: '' }), runIa: () => this.iaCompletar(), iaBusy: s.iaBusy,
-      iaLabel: s.iaBusy ? 'Escribiendo la ficha…' : 'Completar con IA', hasIaErr: !!s.iaErr, iaErr: s.iaErr,
+      iaLabel: !s.iaBusy ? 'Completar con IA' : s.iaPaso === 'buscando' ? 'Buscando el producto en internet…' : 'Escribiendo la ficha…',
+      hasFuente: !!s.iaFuente, fuenteNombre: s.iaFuente ? s.iaFuente.nombre : '', fuenteUrl: s.iaFuente ? s.iaFuente.url : '', sinFuente: s.iaHecho && !s.iaFuente, hasIaErr: !!s.iaErr, iaErr: s.iaErr,
       canDel: !!s.e && !e.isNew, del: () => this.borrar(),
       hasErr: !!s.err, err: s.err, saving: s.saving, saveLabel: s.saving ? 'Guardando…' : 'Guardar',
       save: () => this.save(), close: () => this.setState({ e: null }), stop: ev => ev.stopPropagation()
