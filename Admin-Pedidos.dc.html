@@ -39,6 +39,7 @@
 </div>
 <sc-if value="{{ d.canCancel }}" hint-placeholder-val="{{ true }}"><button class="ad-link ad-danger" style="align-self:flex-start" onClick="{{ d.cancel }}">Cancelar pedido (devuelve el stock)</button></sc-if>
 <sc-if value="{{ d.canBack }}" hint-placeholder-val="{{ false }}"><button class="ad-link" style="align-self:flex-start" onClick="{{ d.back }}">Volver a «{{ d.backLabel }}»</button></sc-if>
+<button class="ad-link ad-danger" style="align-self:flex-start" onClick="{{ d.del }}" disabled="{{ busy }}">Borrar pedido</button>
 </div>
 
 <div class="ad-card" style="display:flex;flex-direction:column;gap:4px">
@@ -86,6 +87,13 @@ class Component extends DCLogic {
     catch (e) { this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); }
     this.setState({ busy: false });
   }
+  async borrar(p) {
+    const extra = p.estado === 'cancelado' ? '' : ' El stock vuelve al inventario.';
+    if (!confirm('¿Borrar el pedido ' + p.numero + ' de ' + p.nombre + '? No se puede deshacer.' + extra)) return;
+    this.setState({ busy: true });
+    try { await ALVE.admin.borrarPedido(p.id); this.setState({ busy: false, sel: null }); this.props.onToast && this.props.onToast(p.numero + ' borrado'); }
+    catch (e) { this.setState({ busy: false }); this.props.onToast && this.props.onToast(ALVE.fail(e).userMessage); }
+  }
   async nota(p) {
     const t = this.state.note.trim(); if (!t) return;
     try {
@@ -129,6 +137,7 @@ class Component extends DCLogic {
         chat: () => ALVE.abrir(ALVE.wa(p.telefono, '')),
         canCancel: !['cancelado', 'entregado'].includes(p.estado),
         cancel: () => { if (confirm('¿Cancelar ' + p.numero + '? El stock vuelve al inventario.')) this.cambiar(p, 'cancelado', 'Pedido cancelado'); },
+        del: () => this.borrar(p),
         canBack: !!PREV[p.estado], backLabel: PREV[p.estado] ? EST[PREV[p.estado]][0] : '', back: () => this.cambiar(p, PREV[p.estado], 'Vuelto a ' + EST[PREV[p.estado]][0].toLowerCase()),
         nombre: p.nombre, tel: ALVE.telLindo(p.telefono), dir, transp: p.transportadora || 'a coordinar',
         copyDir: () => { const t = p.nombre + '\n0' + p.telefono + '\n' + dir; try { navigator.clipboard.writeText(t); this.props.onToast && this.props.onToast('Datos copiados'); } catch (e) { /* nada */ } },
