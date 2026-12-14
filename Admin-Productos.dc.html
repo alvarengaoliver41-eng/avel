@@ -146,10 +146,13 @@ class Component extends DCLogic {
     this.setState({ iaBusy: true, iaErr: '', iaPaso: 'buscando', iaFuente: null, iaHecho: false });
     try {
       const e0 = this.state.e;
-      const r = await ALVE.admin.ia(t, { marca: e0.marca, nombre: e0.nombre }, paso => this.setState({ iaPaso: paso }));
+      // Si lo que escribió es otro producto (no menciona el nombre cargado), no mezcla con la marca y el nombre de antes.
+      const pal = ALVE.norm(e0.nombre || '').split(/[^a-z0-9]+/).filter(w => w.length > 2), tn = ALVE.norm(t);
+      const mismo = pal.length > 0 && pal.filter(w => tn.includes(w)).length >= Math.ceil(pal.length / 2);
+      const r = await ALVE.admin.ia(t, mismo ? { marca: e0.marca, nombre: e0.nombre } : {}, paso => this.setState({ iaPaso: paso }));
       this.setState({ iaFuente: r.fuente, iaHecho: true });
       const e = this.state.e; if (!e) return;
-      const keep = (cur, v) => (cur && cur.trim()) ? cur : (v || '');
+      const keep = (cur, v) => (mismo && cur && cur.trim()) ? cur : (v || cur || '');
       const or = (v, cur) => v || cur;
       this.upd({
         marca: keep(e.marca, r.marca), nombre: keep(e.nombre, r.nombre), tamano: keep(e.tamano, r.tamano),
@@ -247,7 +250,7 @@ class Component extends DCLogic {
       addFoto: () => this.addFoto(), pegarFoto: () => this.pegarFoto(), uploadLabel: s.uploading ? 'Subiendo…' : '+ Agregar foto',
       toggleActivo: () => this.upd({ activo: !e.activo }),
       ia: s.ia, setIa: ev => this.setState({ ia: ev.target.value, iaErr: '' }), runIa: () => this.iaCompletar(), iaBusy: s.iaBusy,
-      iaLabel: !s.iaBusy ? 'Completar con IA' : s.iaPaso === 'buscando' ? 'Buscando el producto en internet…' : 'Escribiendo la ficha…',
+      iaLabel: !s.iaBusy ? 'Completar con IA' : s.iaPaso === 'buscando' ? 'Buscando el producto en internet…' : s.iaPaso === 'esperando' ? 'Un momento, reintentando…' : 'Escribiendo la ficha…',
       hasFuente: !!s.iaFuente, fuenteNombre: s.iaFuente ? s.iaFuente.nombre : '', fuenteUrl: s.iaFuente ? s.iaFuente.url : '', sinFuente: s.iaHecho && !s.iaFuente, hasIaErr: !!s.iaErr, iaErr: s.iaErr,
       canDel: !!s.e && !e.isNew, del: () => this.borrar(),
       hasErr: !!s.err, err: s.err, saving: s.saving, saveLabel: s.saving ? 'Guardando…' : 'Guardar',

@@ -78,7 +78,7 @@ usar «Descargar copia de seguridad» en **Tu tienda** de vez en cuando.
 
 En **Productos → Nuevo producto** (o al editar uno) está la caja **Completar con IA**. Escribís una descripción simple y la IA llena marca, nombre, tamaño, descripción corta, paso, tipo de piel, necesidades y toda la ficha. No toca el precio, el stock ni las fotos. Siempre revisá antes de guardar.
 
-Usa **Pollinations** (`text.pollinations.ai`), que es gratis y no necesita clave ni cuenta. El texto del pedido y el armado de la respuesta están en `js/alve.js` (`AD.ia`). El navegador le pide directo; si esa conexión llegó al límite gratis (una respuesta cada ~45 segundos), prueba por `api/ia.js`, que reenvía el pedido desde el servidor de Vercel y solo responde a una sesión de admin. Si las dos están ocupadas y la espera es corta, reintenta sola; si no, avisa cuántos segundos esperar.
+El panel le pide a `api/ia.js` (solo responde a una sesión de admin), que usa **Vercel AI Gateway** con el modelo `openai/gpt-4.1-mini` (y `openai/gpt-4o-mini` de reserva). No hay clave que cargar: la función usa el login automático del proyecto (OIDC, encabezado `x-vercel-oidc-token`). Se paga con los US$ 5 gratis por mes del equipo de Vercel, que solo se liberan con una tarjeta cargada en la cuenta (cada ficha cuesta menos de 1 centavo). No comprar créditos: al primer pago se pierden los gratis. Si el gateway falla, el servidor prueba con **Pollinations** (gratis, sin clave, pero una respuesta cada ~45 s) y después el navegador le pide directo; si todo está ocupado, reintenta solo. El texto del pedido se arma en `js/alve.js` (`AD.ia`).
 
 **Con solo el nombre alcanza:** antes de escribir, `api/ia.js` busca el producto en **INCIDecoder** (gratis, sin clave) y le pasa a la IA la marca, el nombre exacto, la descripción y la lista real de ingredientes. El panel muestra qué producto encontró, con link; si no era ese, se escribe el nombre más completo y se vuelve a tocar. Si no lo encuentra, la ficha sale de lo que sabe la IA y el panel lo avisa. INCIDecoder no trae el tamaño (ml), así que a veces queda vacío.
 
@@ -86,9 +86,9 @@ Al ser un servicio gratis de terceros puede cambiar sus límites o caerse; en es
 
 ## Test de piel con IA
 
-El test de la portada tiene 6 preguntas: tipo de piel, sensibilidad, qué quiere mejorar, otra preocupación, edad y cantidad de pasos. Al terminar, `ALVE.testPiel` (en `js/alve.js`) le manda a la IA gratis (Pollinations, sin clave, desde el navegador de la clienta) las respuestas y el catálogo visible con ingredientes, tipo de piel, necesidades y stock. La IA arma la rutina solo con productos de la tienda y devuelve un diagnóstico, el porqué de cada producto, cuándo usarlo, consejos y un aviso. El código valida que los productos existan, los ordena por paso y saca las frases que hablen de stock o del catálogo. Si la IA no responde, el test usa la regla fija de antes, así que nunca queda trabado.
+El test de la portada tiene 6 preguntas: tipo de piel, sensibilidad, qué quiere mejorar, otra preocupación, edad y cantidad de pasos. Al terminar, `ALVE.testPiel` (en `js/alve.js`) manda solo las respuestas a `api/ia.js` (ruta pública `{ test }`, con un límite por conexión). El servidor arma el pedido con el catálogo visible (ingredientes, tipo de piel, necesidades y stock) y se lo pasa a la misma IA (Vercel AI Gateway, con Pollinations de respaldo). Necesita al menos 2 productos visibles. La IA arma la rutina solo con productos de la tienda y devuelve un diagnóstico, el porqué de cada producto, cuándo usarlo, consejos y un aviso. El código valida que los productos existan, los ordena por paso y saca las frases que hablen de stock o del catálogo. Si la IA no responde, el test usa la regla fija de antes, así que nunca queda trabado.
 
-Pollinations pide un captcha si el pedido sale de `localhost`: con IA el test solo funciona en la tienda publicada. En local se ve la regla fija.
+La IA solo funciona en la tienda publicada (en local no está `api/ia.js`): en local se ve la regla fija.
 
 ## Medidas de las fotos
 

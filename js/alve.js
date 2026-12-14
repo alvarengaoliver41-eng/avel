@@ -307,45 +307,29 @@
       } catch (e) { /* sigue */ }
       return null;
     };
-    let out = await directo() || await servidor();
-    if (!out && espera && espera <= 25) { await dormir(espera * 1000 + 800); espera = 0; out = await directo(); }
+    // Primero el servidor (Vercel AI, sin cola); si falla, Pollinations directo; y si todo está ocupado, reintenta solo.
+    let out = await servidor() || await directo();
+    for (let i = 0; !out && i < 2; i++) {
+      const s = Math.min(espera || 8, 30); espera = 0;
+      paso('esperando'); await dormir(s * 1000 + 800); paso('escribiendo');
+      out = await servidor() || await directo();
+    }
     if (out) { out.fuente = info ? { nombre: info.marca + ' ' + info.nombre, url: info.url } : null; return out; }
-    throw fail({ message: '' }, espera ? 'La IA gratis está ocupada. Esperá ' + espera + ' segundos y tocá de nuevo.' : 'La IA no respondió. Probá de nuevo en un minuto.');
+    throw fail({ message: '' }, 'La IA no pudo responder ahora. Revisá tu conexión y probá de nuevo en un minuto.');
   };
 
   // ───────── test de piel con IA (tienda pública) ─────────
   // Cruza las respuestas con el catálogo real y arma la rutina solo con productos de la tienda.
   // Devuelve { titulo, diagnostico, items: [{ id, cuando, porQue }], consejos: [], aviso } o lanza error.
-  const TEST_SYS = 'Sos la asesora de skincare coreano de alve, una tienda online de Paraguay. Armás rutinas personalizadas usando SOLO los productos del catálogo que te pasan.\n' +
-    'Voz: español de Paraguay con voseo (tu piel, usalo, aplicá), cálida, clara y concreta. Sin exclamaciones ni emojis. No diagnostiques enfermedades ni prometas curar: si algo suena a problema médico, sugerí consultar con una dermatóloga.\n' +
-    'Reglas para la rutina:\n' +
-    '- Usá solo ids que estén en el catálogo, copiados exactos. Nunca inventes productos.\n' +
-    '- Elegí la cantidad de productos que pide la clienta (o menos si el catálogo no alcanza), como máximo uno por paso, ordenados por paso (1 Limpieza, 2 Tónico, 3 Sérum, 4 Crema, 5 Protector).\n' +
-    '- Si hay protector solar en el catálogo, incluilo siempre (va de mañana).\n' +
-    '- Elegí según el tipo de piel, la sensibilidad, lo que quiere mejorar y los ingredientes de cada producto. Entre dos que sirvan igual, preferí el que tiene stock, pero completá la cantidad de pasos pedida aunque alguno esté sin stock.\n' +
-    '- En los textos nunca menciones el stock, el catálogo, la tienda ni productos que no elegiste: hablale solo de su piel y de su rutina.\n' +
-    '- Si la piel es sensible, evitá ácidos fuertes o activos irritantes y explicá cómo introducir los productos.\n' +
-    '- En por_que nombrá el ingrediente clave del producto y qué le hace a SU piel, en una frase.\n' +
-    'Respondé SOLO con un objeto JSON válido, sin texto antes ni después:\n' +
-    '{"titulo":"máximo 60 caracteres, ej. Piel mixta y sensible, foco en poros","diagnostico":"2 o 3 frases en segunda persona sobre qué necesita su piel y cómo la va a ayudar la rutina",' +
-    '"rutina":[{"id":"id del catálogo","cuando":"Mañana" o "Noche" o "Mañana y noche","por_que":"una frase"}],"consejos":["2 o 3 consejos cortos y prácticos"],"aviso":"una precaución importante o vacío"}';
+  // El pedido a la IA (instrucciones y catálogo) se arma en el servidor (/api/ia), acá solo se mandan las respuestas.
   A.testPiel = async (respuestas, productos) => {
-    const cat = (productos || []).filter(p => p.activo !== false).map(p => {
-      const d = p.detalle || {};
-      return {
-        id: p.id, producto: p.brand + ' ' + p.name, paso: p.step + ' ' + p.stepName, para_piel: (p.skin || []).join(', ') || 'Todas',
-        mejora: (p.needs || []).map(A.needLabel).join(', '), que_hace: String(d.que || p.short || '').slice(0, 220),
-        ingredientes: (d.ing || []).map(x => Array.isArray(x) ? x[0] : x).filter(Boolean).join(', ').slice(0, 160),
-        precio: p.price, stock: p.stock > 0 ? 'sí' : 'sin stock'
-      };
-    });
+    const cat = (productos || []).filter(p => p.activo !== false);
     if (cat.length < 2) throw new Error('catalogo');
-    const user = 'Respuestas de la clienta:\n' + respuestas.map(r => '- ' + r[0] + ': ' + r[1]).join('\n') + '\n\nCatálogo de alve (JSON):\n' + JSON.stringify(cat);
-    const body = { model: 'openai', messages: [{ role: 'system', content: TEST_SYS }, { role: 'user', content: user.slice(0, 14000) }], response_format: { type: 'json_object' } };
     const pedir = async () => {
-      const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (r.ok) { const j = await r.json(); return j.choices[0].message.content; }
-      const e = new Error('ia ' + r.status); e.espera = parseInt(r.headers.get('Retry-After'), 10) || 45; throw e;
+      const r = await fetch('/api/ia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test: { respuestas } }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.content) return j.content;
+      const e = new Error('ia ' + r.status); e.espera = j.espera || 0; throw e;
     };
     let txt;
     try { txt = await pedir(); }
