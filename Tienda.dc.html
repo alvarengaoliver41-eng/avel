@@ -100,14 +100,14 @@
 </div>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(246,239,240,.2);font-size:13px">
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(246,239,240,.3)">Transferencia bancaria</span><sc-if value="{{ hasBankLogo }}" hint-placeholder-val="{{ true }}"><span style="height:30px;padding:0 14px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center"><sc-if value="{{ bankSud }}" hint-placeholder-val="{{ true }}"><img src="/img/marcas/sudameris.svg" alt="Sudameris" style="height:12px;width:auto;display:block"></sc-if><sc-if value="{{ bankCont }}" hint-placeholder-val="{{ false }}"><img src="/img/marcas/continental.jpg" alt="Banco Continental" style="height:12px;width:auto;display:block"></sc-if></span></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(246,239,240,.3)">Transferencia bancaria</span></div>
 <span>{{ legal }}</span>
 </div>
 </div>
 </footer>
 </sc-if>
 <sc-if value="{{ checkoutChrome }}" hint-placeholder-val="{{ false }}">
-<div style="padding:40px 20px 48px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;text-align:center;font-size:13px;color:var(--alve-gris-ciruela)"><sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><img src="/img/marcas/whatsapp.svg" alt="" width="16" height="16" style="flex:none;display:block"></sc-if><sc-if value="{{ noWaHelp }}" hint-placeholder-val="{{ false }}"><img src="/img/marcas/instagram.svg" alt="" width="16" height="16" style="flex:none;display:block"></sc-if>{{ helpLine }}</div>
+<div style="padding:40px 20px 48px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;text-align:center;font-size:13px;color:var(--alve-gris-ciruela)">{{ helpLine }}</div>
 </sc-if>
 </div>
 
