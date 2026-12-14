@@ -181,7 +181,7 @@ class Component extends DCLogic {
     try {
       await this.props.onConfirm(info);
     } catch (e) {
-      this.setState({ sending: false, error: ALVE.fail(e, 'No pudimos registrar tu pedido. Intentá de nuevo o escribinos por WhatsApp.') });
+      this.setState({ sending: false, error: (e && e.userMessage) || ALVE.fail(e, 'No pudimos registrar tu pedido. Intentá de nuevo o escribinos por WhatsApp.').userMessage });
     }
   }
 

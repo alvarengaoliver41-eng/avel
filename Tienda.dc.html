@@ -239,7 +239,12 @@ class Component extends DCLogic {
     this.onHash = () => this.fromHash();
     window.addEventListener('hashchange', this.onHash);
     this.unsub = ALVE.subscribe(() => { this.setState({ tick: this.state.tick + 1 }); this.applySeo(); });
-    ALVE.cargarTienda();
+    // Con el catálogo recién cargado, saca del carrito guardado los productos que ya no están en la tienda.
+    ALVE.cargarTienda().then(d => {
+      if (!d || d.error) return;
+      const c = this.state.cart, vivos = c.items.filter(x => this.item(x.id));
+      if (vivos.length !== c.items.length) this.saveCart({ ...c, items: vivos });
+    });
     ALVE.evento('visita');
     // link de recordatorio de carrito: ?c=<id>
     const m = /[?&]c=([0-9a-f-]{36})/i.exec(location.search);
@@ -313,7 +318,10 @@ class Component extends DCLogic {
 
   // El checkout llama a esto; devuelve una promesa. Si falla, el checkout muestra el error.
   placeOrder = async (info) => {
-    const res = await ALVE.crearPedido({ ...info, carrito_id: this.state.cart.id, items: this.state.cart.items.map(c => ({ id: c.id, cantidad: c.qty })) });
+    // Saca del carrito lo que ya no está en la tienda (producto borrado u oculto) antes de mandar el pedido.
+    const vivos = this.state.cart.items.filter(c => this.item(c.id));
+    if (vivos.length !== this.state.cart.items.length) this.saveCart({ ...this.state.cart, items: vivos });
+    const res = await ALVE.crearPedido({ ...info, carrito_id: this.state.cart.id, items: vivos.map(c => ({ id: c.id, cantidad: c.qty })) });
     const fmt = ALVE.fmt;
     const order = {
       number: res.numero, name: info.nombre, phone: ALVE.telLindo(info.telefono), city: info.ciudad, address: info.direccion, reference: info.referencia,
