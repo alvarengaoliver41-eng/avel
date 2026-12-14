@@ -8,47 +8,47 @@
 <x-dc>
 <div style="display:flex;flex-direction:column;gap:20px">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
-<div><h1 class="ad-h1">Hola{{ hello }}</h1><p class="ad-muted" style="margin:6px 0 0;font-size:15px">{{ today }}</p></div>
+<div><h1 class="pn-h1">Hola{{ hello }}</h1><p class="pn-muted" style="margin:6px 0 0;font-size:15px">{{ today }}</p></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ ranges }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.go }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ r.border }};background:{{ r.bg }};color:{{ r.fg }};font:inherit;font-size:14px;cursor:pointer">{{ r.label }}</button></sc-for></div>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
 <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
-<div class="ad-card" style="display:flex;flex-direction:column;gap:6px"><span class="ad-muted" style="font-size:13px">{{ k.label }}</span><span style="font-family:var(--font-display);font-size:28px;font-weight:500;letter-spacing:-0.02em">{{ k.value }}</span><span class="ad-muted" style="font-size:12px">{{ k.sub }}</span></div>
+<div class="pn-card" style="display:flex;flex-direction:column;gap:6px"><span class="pn-muted" style="font-size:13px">{{ k.label }}</span><span style="font-family:var(--font-display);font-size:28px;font-weight:500;letter-spacing:-0.02em">{{ k.value }}</span><span class="pn-muted" style="font-size:12px">{{ k.sub }}</span></div>
 </sc-for>
 </div>
 
-<div class="ad-card" style="display:flex;flex-direction:column;gap:14px">
-<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="ad-h2">Ventas por día</h2><span class="ad-muted" style="font-size:13px">Sin contar cancelados</span></div>
+<div class="pn-card" style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="pn-h2">Ventas por día</h2><span class="pn-muted" style="font-size:13px">Sin contar cancelados</span></div>
 <div style="display:flex;align-items:flex-end;gap:{{ barGap }};height:160px;padding-top:10px">
 <sc-for list="{{ bars }}" as="b" hint-placeholder-count="14">
-<div title="{{ b.tip }}" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><div style="width:100%;max-width:36px;height:{{ b.h }};min-height:2px;border-radius:6px 6px 2px 2px;background:{{ b.bg }}"></div><span class="ad-muted" style="font-size:10px;white-space:nowrap">{{ b.label }}</span></div>
+<div title="{{ b.tip }}" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><div style="width:100%;max-width:36px;height:{{ b.h }};min-height:2px;border-radius:6px 6px 2px 2px;background:{{ b.bg }}"></div><span class="pn-muted" style="font-size:10px;white-space:nowrap">{{ b.label }}</span></div>
 </sc-for>
 </div>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
-<div class="ad-card">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="ad-h2">Para hacer hoy</h2></div>
+<div class="pn-card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="pn-h2">Para hacer hoy</h2></div>
 <sc-for list="{{ todo }}" as="t" hint-placeholder-count="3">
-<button onClick="{{ t.go }}" class="ad-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left"><span class="ad-pill" style="background:{{ t.bg }};min-width:28px;justify-content:center">{{ t.n }}</span><span style="flex:1;font-size:15px">{{ t.label }}</span><span class="ad-muted">›</span></button>
+<button onClick="{{ t.go }}" class="pn-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left"><span class="pn-pill" style="background:{{ t.bg }};min-width:28px;justify-content:center">{{ t.n }}</span><span style="flex:1;font-size:15px">{{ t.label }}</span><span class="pn-muted">›</span></button>
 </sc-for>
-<sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:8px 0 0;font-size:15px">Todo al día. 🙌</p></sc-if>
+<sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:8px 0 0;font-size:15px">Todo al día. 🙌</p></sc-if>
 </div>
-<div class="ad-card">
-<h2 class="ad-h2" style="margin-bottom:6px">Más vendidos ({{ rangeLabel }})</h2>
-<sc-for list="{{ top }}" as="p" hint-placeholder-count="5"><div class="ad-row"><span style="width:22px;font-weight:600">{{ p.i }}</span><span style="flex:1;min-width:0;font-size:14px">{{ p.name }}</span><span style="font-size:14px;font-weight:600">{{ p.q }} u.</span></div></sc-for>
-<sc-if value="{{ noTop }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:8px 0 0;font-size:15px">Todavía no hay ventas en este período.</p></sc-if>
+<div class="pn-card">
+<h2 class="pn-h2" style="margin-bottom:6px">Más vendidos ({{ rangeLabel }})</h2>
+<sc-for list="{{ top }}" as="p" hint-placeholder-count="5"><div class="pn-row"><span style="width:22px;font-weight:600">{{ p.i }}</span><span style="flex:1;min-width:0;font-size:14px">{{ p.name }}</span><span style="font-size:14px;font-weight:600">{{ p.q }} u.</span></div></sc-for>
+<sc-if value="{{ noTop }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:8px 0 0;font-size:15px">Todavía no hay ventas en este período.</p></sc-if>
 </div>
-<div class="ad-card">
-<h2 class="ad-h2" style="margin-bottom:6px">Stock bajo</h2>
-<sc-for list="{{ low }}" as="p" hint-placeholder-count="3"><button onClick="{{ goProductos }}" class="ad-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left"><span style="flex:1;min-width:0;font-size:14px">{{ p.name }}</span><span class="ad-pill" style="background:{{ p.bg }}">{{ p.stock }}</span></button></sc-for>
-<sc-if value="{{ noLow }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:8px 0 0;font-size:15px">Todos los productos tienen stock.</p></sc-if>
+<div class="pn-card">
+<h2 class="pn-h2" style="margin-bottom:6px">Stock bajo</h2>
+<sc-for list="{{ low }}" as="p" hint-placeholder-count="3"><button onClick="{{ goProductos }}" class="pn-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left"><span style="flex:1;min-width:0;font-size:14px">{{ p.name }}</span><span class="pn-pill" style="background:{{ p.bg }}">{{ p.stock }}</span></button></sc-for>
+<sc-if value="{{ noLow }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:8px 0 0;font-size:15px">Todos los productos tienen stock.</p></sc-if>
 </div>
-<div class="ad-card">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="ad-h2">Últimos pedidos</h2><button class="ad-link" onClick="{{ goPedidos }}">Ver todos</button></div>
-<sc-for list="{{ recent }}" as="o" hint-placeholder-count="5"><button onClick="{{ goPedidos }}" class="ad-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">{{ o.numero }} · {{ o.nombre }}</span><span class="ad-muted" style="font-size:12px">{{ o.when }}</span></span><span class="ad-pill" style="background:{{ o.bg }}">{{ o.estado }}</span><span style="font-size:14px;font-weight:600;white-space:nowrap">{{ o.total }}</span></button></sc-for>
-<sc-if value="{{ noRecent }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:8px 0 0;font-size:15px">Cuando entre el primer pedido lo vas a ver acá.</p></sc-if>
+<div class="pn-card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="pn-h2">Últimos pedidos</h2><button class="pn-link" onClick="{{ goPedidos }}">Ver todos</button></div>
+<sc-for list="{{ recent }}" as="o" hint-placeholder-count="5"><button onClick="{{ goPedidos }}" class="pn-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">{{ o.numero }} · {{ o.nombre }}</span><span class="pn-muted" style="font-size:12px">{{ o.when }}</span></span><span class="pn-pill" style="background:{{ o.bg }}">{{ o.estado }}</span><span style="font-size:14px;font-weight:600;white-space:nowrap">{{ o.total }}</span></button></sc-for>
+<sc-if value="{{ noRecent }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:8px 0 0;font-size:15px">Cuando entre el primer pedido lo vas a ver acá.</p></sc-if>
 </div>
 </div>
 </div>

@@ -303,12 +303,16 @@ grant execute on function public.calcular_cupon(text, integer, text) to anon, au
 
 -- ───────── fotos ─────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('fotos', 'fotos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+values ('alve-fotos', 'alve-fotos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
-create policy fotos_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'fotos' and public.es_admin());
-create policy fotos_admin_update on storage.objects for update to authenticated using (bucket_id = 'fotos' and public.es_admin());
-create policy fotos_admin_delete on storage.objects for delete to authenticated using (bucket_id = 'fotos' and public.es_admin());
+create policy alve_fotos_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'alve-fotos' and public.es_admin());
+create policy alve_fotos_admin_update on storage.objects for update to authenticated using (bucket_id = 'alve-fotos' and public.es_admin());
+create policy alve_fotos_admin_delete on storage.objects for delete to authenticated using (bucket_id = 'alve-fotos' and public.es_admin());
 
 -- Mantiene vivo el plan gratis (lo llama el cron de Vercel).
 create or replace function public.keepalive() returns text language sql stable as $$ select 'ok'::text; $$;
 grant execute on function public.keepalive() to anon;
+
+-- Ajustes de seguridad (aviso del linter de Supabase).
+alter function public.tel_limpio(text) set search_path = public;
+alter function public.keepalive() set search_path = public;

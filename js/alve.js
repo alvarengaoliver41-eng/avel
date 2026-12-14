@@ -220,6 +220,99 @@
     AD.cache.productos = list.some(x => x.id === saved.id) ? list.map(x => x.id === saved.id ? saved : x) : [...list, saved];
     bump(); return saved;
   };
+  // Borra un producto para siempre (los pedidos viejos guardan su copia, no se afectan).
+  // No deja borrarlo si está dentro de un pack.
+  AD.borrarProducto = async id => {
+    const packs = AD.cache.packs || ok(await sb.from('packs').select('id,nombre,items'));
+    const en = packs.filter(k => (k.items || []).includes(id));
+    if (en.length) throw fail({ message: '' }, 'Este producto está en ' + (en.length === 1 ? 'el pack «' + en[0].nombre + '»' : 'los packs ' + en.map(k => '«' + k.nombre + '»').join(', ')) + '. Sacalo del pack o borrá el pack primero (en Descuentos y packs).');
+    const p = (AD.cache.productos || []).find(x => x.id === id);
+    ok(await sb.from('productos').delete().eq('id', id), 'No se pudo borrar el producto.');
+    const paths = ((p && p.fotos) || []).map(u => (String(u).split('/alve-fotos/')[1] || '').split('?')[0]).filter(Boolean);
+    if (paths.length) sb.storage.from('alve-fotos').remove(paths).then(() => {}, () => {});
+    AD.cache.productos = (AD.cache.productos || []).filter(x => x.id !== id); bump();
+  };
+
+  // Completa la ficha con IA gratis y sin clave (Pollinations).
+  // Primero pide directo desde el navegador; si está ocupada, prueba por /api/ia (otra conexión).
+  // El plan gratis permite una respuesta cada ~45 segundos por conexión.
+  const IA_URL = 'https://text.pollinations.ai/openai';
+  const IA_SYS = 'Sos la redactora de alve, una tienda online de skincare coreano original en Paraguay. Con la descripción que te pasa la dueña, escribís la ficha del producto para su página.\n' +
+    'Voz: español de Paraguay con voseo (aplicá, usalo, tu piel), cálida, simple y concreta, como una amiga que sabe de skincare. Frases cortas. Sin signos de exclamación ni emojis.\n' +
+    'No prometas curar, eliminar ni tratar enfermedades: decí que ayuda, mejora o calma. No inventes estudios ni porcentajes de resultados.\n' +
+    'Si reconocés el producto real (marca y nombre), usá lo que sabés de él: ingredientes clave reales, tamaño y modo de uso. Si no estás segura de un dato, dejalo vacío.\n' +
+    'Respondé SOLO con un objeto JSON válido, sin texto antes ni después, con estas claves:\n' +
+    '{"marca":"como se escribe la marca (ej. medicube, Anua, Beauty of Joseon)","nombre":"nombre del producto sin la marca","tamano":"ej. 250 ml, vacío si no sabés","corto":"una línea de máximo 70 caracteres que diga para qué sirve",' +
+    '"paso":número de la rutina (1 Limpieza, 2 Tónico, 3 Sérum/ampolla/esencia/mascarilla, 4 Crema/gel/contorno, 5 Protector solar),' +
+    '"pieles":lista con valores de "Todas","Grasa","Mixta","Seca","Normal","Sensible","necesidades":lista de 1 a 3, la principal primero, con valores de "poros","manchas","hidratacion","acne","glow",' +
+    '"que":"qué hace, en 2 o 3 frases","results":["3 a 5 beneficios de máximo 5 palabras"],"piel":"para qué piel es, 1 o 2 frases",' +
+    '"ing":[{"nombre":"ingrediente clave","texto":"qué hace, corto"}] (2 a 5),"uso":[{"titulo":"verbo corto, ej. Aplicá","texto":"explicación"}] (2 a 4),' +
+    '"freq":"cada cuánto, ej. Mañana y noche","pasoTxt":"en qué momento de la rutina va, ej. Después del tónico y antes de la crema"}';
+  const IA_PIELES = ['Todas', 'Grasa', 'Mixta', 'Seca', 'Normal', 'Sensible'];
+  const iaTxt = (t, max) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, max);
+  const iaNorm = r => {
+    const arr = v => Array.isArray(v) ? v : [], uniq = a => [...new Set(a)];
+    const nk = A.NEEDS.map(x => x[0]);
+    return {
+      marca: iaTxt(r.marca, 60), nombre: iaTxt(r.nombre, 120), tamano: iaTxt(r.tamano, 30), corto: iaTxt(r.corto, 120),
+      paso: Math.min(5, Math.max(1, parseInt(r.paso, 10) || 1)),
+      pieles: uniq(arr(r.pieles).map(x => IA_PIELES.find(p => A.norm(p) === A.norm(x))).filter(Boolean)),
+      necesidades: uniq(arr(r.necesidades).map(x => A.needKey(String(x))).filter(x => nk.includes(x))).slice(0, 3),
+      que: iaTxt(r.que, 700), results: arr(r.results).map(x => iaTxt(x, 60)).filter(Boolean).slice(0, 6), piel: iaTxt(r.piel, 400),
+      ing: arr(r.ing).map(x => ({ nombre: iaTxt(x && x.nombre, 60).replace(/:/g, ''), texto: iaTxt(x && x.texto, 200) })).filter(x => x.nombre).slice(0, 6),
+      uso: arr(r.uso).map(x => ({ titulo: iaTxt(x && x.titulo, 40).replace(/:/g, ''), texto: iaTxt(x && x.texto, 240) })).filter(x => x.texto).slice(0, 5),
+      freq: iaTxt(r.freq, 80), pasoTxt: iaTxt(r.pasoTxt, 160)
+    };
+  };
+  const iaParse = txt => { const s = String(txt || ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('sin json'); return iaNorm(JSON.parse(s.slice(a, b + 1))); };
+  const dormir = ms => new Promise(r => setTimeout(r, ms));
+  AD.ia = async (texto, pista) => {
+    const p = pista || {};
+    const user = [p.marca && 'Marca: ' + p.marca, p.nombre && 'Nombre: ' + p.nombre].filter(Boolean).concat('Descripción de la dueña:\n' + String(texto).slice(0, 3000)).join('\n');
+    const body = { model: 'openai', messages: [{ role: 'system', content: IA_SYS }, { role: 'user', content: user }], response_format: { type: 'json_object' } };
+    let espera = 0;
+    const directo = async () => {
+      try {
+        const r = await fetch(IA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (r.ok) { const j = await r.json(); return iaParse(j.choices[0].message.content); }
+        espera = Math.max(espera, parseInt(r.headers.get('Retry-After'), 10) || 45);
+      } catch (e) { /* sigue */ }
+      return null;
+    };
+    const servidor = async () => {
+      try {
+        const s = await sb.auth.getSession();
+        const tk = s.data && s.data.session && s.data.session.access_token;
+        const r = await fetch('/api/ia', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tk || '') }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.content) return iaParse(j.content);
+        if (j.espera) espera = Math.min(espera || 999, j.espera);
+      } catch (e) { /* sigue */ }
+      return null;
+    };
+    let out = await directo() || await servidor();
+    if (!out && espera && espera <= 25) { await dormir(espera * 1000 + 800); espera = 0; out = await directo(); }
+    if (out) return out;
+    throw fail({ message: '' }, espera ? 'La IA gratis está ocupada. Esperá ' + espera + ' segundos y tocá de nuevo.' : 'La IA no respondió. Probá de nuevo en un minuto.');
+  };
+
+  // Medidas ideales de las fotos según dónde se usan.
+  AD.MEDIDAS = { productos: [1200, 1200, 'cuadrada (1:1)'], packs: [1200, 900, 'horizontal (4:3)'], tienda: [1200, 1200, 'cuadrada (1:1)'] };
+  const medir = file => new Promise(res => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { res([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); };
+    im.onerror = () => { res(null); URL.revokeObjectURL(u); };
+    im.src = u;
+  });
+  AD.avisoMedida = async (file, carpeta) => {
+    const m = AD.MEDIDAS[carpeta], d = file && await medir(file);
+    if (!m || !d) return '';
+    const [w, h] = d, [iw, ih, forma] = m;
+    if (Math.abs(w / h - iw / ih) > 0.06) return 'Ojo: la foto mide ' + w + ' × ' + h + ' px y no es ' + forma + ', así que la tienda le va a recortar los bordes. Lo ideal es ' + iw + ' × ' + ih + ' px.';
+    if (w < iw * 0.66) return 'Ojo: la foto mide ' + w + ' × ' + h + ' px, es chica y se puede ver borrosa. Lo ideal es ' + iw + ' × ' + ih + ' px.';
+    return '';
+  };
+
   AD.subirFoto = async (file, carpeta) => {
     if (!file) return '';
     if (file.size > 5 * 1024 * 1024) throw fail({ message: '' }, 'La foto pesa más de 5 MB. Achicala y probá de nuevo.');
@@ -230,7 +323,14 @@
   };
   AD.elegirFoto = carpeta => new Promise((resolve, reject) => {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
-    inp.onchange = async () => { try { resolve(await AD.subirFoto(inp.files[0], carpeta)); } catch (e) { reject(e); } };
+    inp.onchange = async () => {
+      try {
+        const f = inp.files[0], aviso = await AD.avisoMedida(f, carpeta).catch(() => '');
+        const url = await AD.subirFoto(f, carpeta);
+        if (aviso && AD.toast) AD.toast(aviso, 8000);
+        resolve(url);
+      } catch (e) { reject(e); }
+    };
     inp.click();
   });
 

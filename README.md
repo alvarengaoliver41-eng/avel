@@ -73,3 +73,19 @@ para el cron diario.
 Las migraciones están en `supabase/migrations/` (`001_esquema.sql` crea todo,
 `002_datos.sql` carga el catálogo del diseño). El plan gratis no hace backups:
 usar «Descargar copia de seguridad» en **Tu tienda** de vez en cuando.
+
+## IA para completar productos (gratis, sin clave)
+
+En **Productos → Nuevo producto** (o al editar uno) está la caja **Completar con IA**. Escribís una descripción simple y la IA llena marca, nombre, tamaño, descripción corta, paso, tipo de piel, necesidades y toda la ficha. No toca el precio, el stock ni las fotos. Siempre revisá antes de guardar.
+
+Usa **Pollinations** (`text.pollinations.ai`), que es gratis y no necesita clave ni cuenta. El texto del pedido y el armado de la respuesta están en `js/alve.js` (`AD.ia`). El navegador le pide directo; si esa conexión llegó al límite gratis (una respuesta cada ~45 segundos), prueba por `api/ia.js`, que reenvía el pedido desde el servidor de Vercel y solo responde a una sesión de admin. Si las dos están ocupadas y la espera es corta, reintenta sola; si no, avisa cuántos segundos esperar.
+
+Al ser un servicio gratis de terceros puede cambiar sus límites o caerse; en ese caso el resto del panel sigue funcionando igual y los textos se escriben a mano.
+
+## Medidas de las fotos
+
+- **Productos:** 1200 × 1200 px, cuadradas, producto centrado con aire a los costados (en la grilla se muestran 4:5 y se recortan los lados).
+- **Packs:** 1200 × 900 px (4:3).
+- **Portada de «Tu tienda»:** 1200 × 1200 px. **Tarjetas de necesidades y reseñas:** 800 × 800 px.
+
+Al subir una foto, el panel avisa si no tiene la forma correcta o si es muy chica.

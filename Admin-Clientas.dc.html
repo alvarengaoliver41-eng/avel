@@ -8,39 +8,39 @@
 <x-dc>
 <div style="display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
-<div><h1 class="ad-h1">Clientas</h1><p class="ad-muted" style="margin:6px 0 0;font-size:14px">{{ summary }}</p></div>
-<input class="ad-in" style="width:240px" value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar nombre, celular o ciudad">
+<div><h1 class="pn-h1">Clientas</h1><p class="pn-muted" style="margin:6px 0 0;font-size:14px">{{ summary }}</p></div>
+<input class="pn-in" style="width:240px" value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar nombre, celular o ciudad">
 </div>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ sorts }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.go }}" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};font:inherit;font-size:14px;cursor:pointer">{{ f.label }}</button></sc-for></div>
-<div class="ad-card" style="padding:6px 20px">
+<div class="pn-card" style="padding:6px 20px">
 <sc-for list="{{ rows }}" as="c" hint-placeholder-count="6">
-<button onClick="{{ c.open }}" class="ad-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left;flex-wrap:wrap">
-<span style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ c.nombre }}</span><span class="ad-muted" style="font-size:13px">{{ c.tel }} · {{ c.ciudad }} · última compra {{ c.ultima }}</span></span>
-<sc-if value="{{ c.hasPiel }}" hint-placeholder-val="{{ false }}"><span class="ad-pill" style="background:#A8D0C2">Piel {{ c.piel }}</span></sc-if>
-<span style="width:110px;text-align:right;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600">{{ c.total }}</span><span class="ad-muted" style="font-size:12px">{{ c.n }}</span></span>
+<button onClick="{{ c.open }}" class="pn-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;color:#2B1E2C;cursor:pointer;text-align:left;flex-wrap:wrap">
+<span style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ c.nombre }}</span><span class="pn-muted" style="font-size:13px">{{ c.tel }} · {{ c.ciudad }} · última compra {{ c.ultima }}</span></span>
+<sc-if value="{{ c.hasPiel }}" hint-placeholder-val="{{ false }}"><span class="pn-pill" style="background:#A8D0C2">Piel {{ c.piel }}</span></sc-if>
+<span style="width:110px;text-align:right;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600">{{ c.total }}</span><span class="pn-muted" style="font-size:12px">{{ c.n }}</span></span>
 </button>
 </sc-for>
-<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:16px 0;font-size:15px">Las clientas aparecen acá con su primer pedido.</p></sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:16px 0;font-size:15px">Las clientas aparecen acá con su primer pedido.</p></sc-if>
 </div>
 
 <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
-<div class="ad-modal" onClick="{{ close }}">
-<div class="ad-sheet" onClick="{{ stop }}">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ d.nombre }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
-<div class="ad-card" style="display:flex;flex-direction:column;gap:6px;font-size:15px">
-<span>{{ d.tel }}</span><span class="ad-muted">{{ d.dir }}</span>
+<div class="pn-modal" onClick="{{ close }}">
+<div class="pn-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="pn-h1" style="font-size:28px">{{ d.nombre }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div class="pn-card" style="display:flex;flex-direction:column;gap:6px;font-size:15px">
+<span>{{ d.tel }}</span><span class="pn-muted">{{ d.dir }}</span>
 <span>{{ d.n }} · {{ d.total }} en total</span>
-<button class="ad-btn" style="align-self:flex-start;margin-top:8px" onClick="{{ d.chat }}">Escribir por WhatsApp</button>
+<button class="pn-btn" style="align-self:flex-start;margin-top:8px" onClick="{{ d.chat }}">Escribir por WhatsApp</button>
 </div>
-<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
-<span class="ad-lbl">Tipo de piel</span>
+<div class="pn-card" style="display:flex;flex-direction:column;gap:12px">
+<span class="pn-lbl">Tipo de piel</span>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ pieles }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font:inherit;font-size:14px;cursor:pointer">{{ c.label }}</button></sc-for></div>
-<label class="ad-lbl">Notas<textarea class="ad-in" value="{{ nota }}" onChange="{{ setNota }}" onBlur="{{ saveNota }}" placeholder="Ej.: prefiere que le escriban de tarde"></textarea></label>
-<span class="ad-muted" style="font-size:12px">{{ savedText }}</span>
+<label class="pn-lbl">Notas<textarea class="pn-in" value="{{ nota }}" onChange="{{ setNota }}" onBlur="{{ saveNota }}" placeholder="Ej.: prefiere que le escriban de tarde"></textarea></label>
+<span class="pn-muted" style="font-size:12px">{{ savedText }}</span>
 </div>
-<div class="ad-card">
-<span class="ad-h2">Pedidos</span>
-<sc-for list="{{ d.pedidos }}" as="o" hint-placeholder-count="2"><div class="ad-row" style="flex-wrap:wrap"><span style="flex:1 1 200px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ o.numero }} · {{ o.when }}</span><span class="ad-muted" style="font-size:13px">{{ o.items }}</span></span><span class="ad-pill" style="background:{{ o.bg }}">{{ o.estado }}</span><span style="font-size:14px;font-weight:600">{{ o.total }}</span></div></sc-for>
+<div class="pn-card">
+<span class="pn-h2">Pedidos</span>
+<sc-for list="{{ d.pedidos }}" as="o" hint-placeholder-count="2"><div class="pn-row" style="flex-wrap:wrap"><span style="flex:1 1 200px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ o.numero }} · {{ o.when }}</span><span class="pn-muted" style="font-size:13px">{{ o.items }}</span></span><span class="pn-pill" style="background:{{ o.bg }}">{{ o.estado }}</span><span style="font-size:14px;font-weight:600">{{ o.total }}</span></div></sc-for>
 </div>
 </div>
 </div>

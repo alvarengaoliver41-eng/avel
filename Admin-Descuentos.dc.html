@@ -7,68 +7,68 @@
 <body>
 <x-dc>
 <div style="display:flex;flex-direction:column;gap:16px">
-<h1 class="ad-h1">Descuentos y packs</h1>
+<h1 class="pn-h1">Descuentos y packs</h1>
 
-<div class="ad-card" style="padding:16px 20px 6px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><div><h2 class="ad-h2">Cupones</h2><p class="ad-muted" style="margin:4px 0 0;font-size:13px">La clienta lo escribe en el checkout. El descuento se calcula en el servidor.</p></div><button class="ad-btn" onClick="{{ newCup }}">+ Nuevo cupón</button></div>
+<div class="pn-card" style="padding:16px 20px 6px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><div><h2 class="pn-h2">Cupones</h2><p class="pn-muted" style="margin:4px 0 0;font-size:13px">La clienta lo escribe en el checkout. El descuento se calcula en el servidor.</p></div><button class="pn-btn" onClick="{{ newCup }}">+ Nuevo cupón</button></div>
 <sc-for list="{{ cups }}" as="c" hint-placeholder-count="3">
-<div class="ad-row" style="flex-wrap:wrap;opacity:{{ c.op }}">
-<button onClick="{{ c.edit }}" style="flex:1 1 200px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700;letter-spacing:.04em">{{ c.codigo }}</span><span class="ad-muted" style="font-size:13px">{{ c.desc }}</span></button>
-<span class="ad-pill" style="background:{{ c.bg }}">{{ c.state }}</span>
+<div class="pn-row" style="flex-wrap:wrap;opacity:{{ c.op }}">
+<button onClick="{{ c.edit }}" style="flex:1 1 200px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700;letter-spacing:.04em">{{ c.codigo }}</span><span class="pn-muted" style="font-size:13px">{{ c.desc }}</span></button>
+<span class="pn-pill" style="background:{{ c.bg }}">{{ c.state }}</span>
 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ c.activo }}" onChange="{{ c.toggle }}" style="width:18px;height:18px;accent-color:#2B1E2C">Activo</label>
 </div>
 </sc-for>
-<sc-if value="{{ noCups }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:10px 0 14px;font-size:15px">Todavía no creaste cupones.</p></sc-if>
+<sc-if value="{{ noCups }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:10px 0 14px;font-size:15px">Todavía no creaste cupones.</p></sc-if>
 </div>
 
-<div class="ad-card" style="padding:16px 20px 6px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><div><h2 class="ad-h2">Packs y rutinas</h2><p class="ad-muted" style="margin:4px 0 0;font-size:13px">Varios productos juntos a un precio menor. El stock sale de cada producto.</p></div><button class="ad-btn" onClick="{{ newPack }}">+ Nuevo pack</button></div>
+<div class="pn-card" style="padding:16px 20px 6px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px"><div><h2 class="pn-h2">Packs y rutinas</h2><p class="pn-muted" style="margin:4px 0 0;font-size:13px">Varios productos juntos a un precio menor. El stock sale de cada producto.</p></div><button class="pn-btn" onClick="{{ newPack }}">+ Nuevo pack</button></div>
 <sc-for list="{{ packs }}" as="k" hint-placeholder-count="3">
-<div class="ad-row" style="flex-wrap:wrap;opacity:{{ k.op }}">
-<button onClick="{{ k.edit }}" style="flex:1 1 220px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ k.nombre }}</span><span class="ad-muted" style="font-size:13px">{{ k.items }}</span><span style="font-size:13px">{{ k.precio }} · {{ k.save }}</span></button>
+<div class="pn-row" style="flex-wrap:wrap;opacity:{{ k.op }}">
+<button onClick="{{ k.edit }}" style="flex:1 1 220px;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:#2B1E2C;cursor:pointer;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ k.nombre }}</span><span class="pn-muted" style="font-size:13px">{{ k.items }}</span><span style="font-size:13px">{{ k.precio }} · {{ k.save }}</span></button>
 <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" checked="{{ k.activo }}" onChange="{{ k.toggle }}" style="width:18px;height:18px;accent-color:#2B1E2C">Visible</label>
 </div>
 </sc-for>
-<sc-if value="{{ noPacks }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:10px 0 14px;font-size:15px">Todavía no armaste packs.</p></sc-if>
+<sc-if value="{{ noPacks }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:10px 0 14px;font-size:15px">Todavía no armaste packs.</p></sc-if>
 </div>
 
 <sc-if value="{{ hasCup }}" hint-placeholder-val="{{ false }}">
-<div class="ad-modal" onClick="{{ close }}">
-<div class="ad-sheet" onClick="{{ stop }}">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ cupTitle }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
-<div class="ad-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-<label class="ad-lbl" style="grid-column:1/-1">Código<input class="ad-in" value="{{ c.codigo }}" onChange="{{ cs.codigo }}" disabled="{{ c.locked }}" placeholder="BIENVENIDA10" style="text-transform:uppercase"></label>
-<label class="ad-lbl">Tipo<select class="ad-in" value="{{ c.tipo }}" onChange="{{ cs.tipo }}"><option value="pct">Porcentaje (%)</option><option value="monto">Monto fijo (₲)</option></select></label>
-<label class="ad-lbl">{{ valorLabel }}<input class="ad-in" inputMode="numeric" value="{{ c.valor }}" onChange="{{ cs.valor }}"></label>
-<label class="ad-lbl">Compra mínima (₲, 0 = sin mínimo)<input class="ad-in" inputMode="numeric" value="{{ c.minimo }}" onChange="{{ cs.minimo }}"></label>
-<label class="ad-lbl">Usos máximos (0 = sin límite)<input class="ad-in" inputMode="numeric" value="{{ c.limite }}" onChange="{{ cs.limite }}"></label>
-<label class="ad-lbl">Vence (opcional)<input class="ad-in" type="date" value="{{ c.vence }}" onChange="{{ cs.vence }}"></label>
+<div class="pn-modal" onClick="{{ close }}">
+<div class="pn-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="pn-h1" style="font-size:28px">{{ cupTitle }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div class="pn-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<label class="pn-lbl" style="grid-column:1/-1">Código<input class="pn-in" value="{{ c.codigo }}" onChange="{{ cs.codigo }}" disabled="{{ c.locked }}" placeholder="BIENVENIDA10" style="text-transform:uppercase"></label>
+<label class="pn-lbl">Tipo<select class="pn-in" value="{{ c.tipo }}" onChange="{{ cs.tipo }}"><option value="pct">Porcentaje (%)</option><option value="monto">Monto fijo (₲)</option></select></label>
+<label class="pn-lbl">{{ valorLabel }}<input class="pn-in" inputMode="numeric" value="{{ c.valor }}" onChange="{{ cs.valor }}"></label>
+<label class="pn-lbl">Compra mínima (₲, 0 = sin mínimo)<input class="pn-in" inputMode="numeric" value="{{ c.minimo }}" onChange="{{ cs.minimo }}"></label>
+<label class="pn-lbl">Usos máximos (0 = sin límite)<input class="pn-in" inputMode="numeric" value="{{ c.limite }}" onChange="{{ cs.limite }}"></label>
+<label class="pn-lbl">Vence (opcional)<input class="pn-in" type="date" value="{{ c.vence }}" onChange="{{ cs.vence }}"></label>
 <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;align-self:end;height:44px"><input type="checkbox" checked="{{ c.una_vez }}" onChange="{{ toggleUnaVez }}" style="width:18px;height:18px;accent-color:#2B1E2C">Una vez por celular</label>
 </div>
-<sc-if value="{{ c.hasUsos }}" hint-placeholder-val="{{ false }}"><p class="ad-muted" style="margin:0;font-size:14px">Usado {{ c.usos }} veces.</p></sc-if>
-<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="ad-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn" style="flex:1;height:50px" onClick="{{ saveCup }}" disabled="{{ saving }}">{{ saveLabel }}</button><sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><button class="ad-btn2 ad-danger" style="height:50px" onClick="{{ delCup }}">Borrar</button></sc-if></div>
+<sc-if value="{{ c.hasUsos }}" hint-placeholder-val="{{ false }}"><p class="pn-muted" style="margin:0;font-size:14px">Usado {{ c.usos }} veces.</p></sc-if>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="pn-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pn-btn" style="flex:1;height:50px" onClick="{{ saveCup }}" disabled="{{ saving }}">{{ saveLabel }}</button><sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><button class="pn-btn2 pn-danger" style="height:50px" onClick="{{ delCup }}">Borrar</button></sc-if></div>
 </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ hasPack }}" hint-placeholder-val="{{ false }}">
-<div class="ad-modal" onClick="{{ close }}">
-<div class="ad-sheet" onClick="{{ stop }}">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ad-h1" style="font-size:28px">{{ packTitle }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
-<div class="ad-card" style="display:flex;flex-direction:column;gap:12px">
-<label class="ad-lbl">Nombre<input class="ad-in" value="{{ k.nombre }}" onChange="{{ ks.nombre }}" placeholder="Rutina poros"></label>
-<label class="ad-lbl">Descripción<textarea class="ad-in" value="{{ k.descripcion }}" onChange="{{ ks.descripcion }}"></textarea></label>
-<span class="ad-lbl">Productos del pack (tocá para sumar o quitar)</span>
+<div class="pn-modal" onClick="{{ close }}">
+<div class="pn-sheet" onClick="{{ stop }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="pn-h1" style="font-size:28px">{{ packTitle }}</h2><button onClick="{{ close }}" aria-label="Cerrar" style="width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:#2B1E2C">×</button></div>
+<div class="pn-card" style="display:flex;flex-direction:column;gap:12px">
+<label class="pn-lbl">Nombre<input class="pn-in" value="{{ k.nombre }}" onChange="{{ ks.nombre }}" placeholder="Rutina poros"></label>
+<label class="pn-lbl">Descripción<textarea class="pn-in" value="{{ k.descripcion }}" onChange="{{ ks.descripcion }}"></textarea></label>
+<span class="pn-lbl">Productos del pack (tocá para sumar o quitar)</span>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ prodChips }}" as="p" hint-placeholder-count="6"><button onClick="{{ p.go }}" style="min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.fg }};font:inherit;font-size:13px;cursor:pointer;text-align:left">{{ p.label }}</button></sc-for></div>
-<span class="ad-muted" style="font-size:13px">Por separado: {{ sumLabel }}</span>
-<label class="ad-lbl">Precio del pack (₲)<input class="ad-in" inputMode="numeric" value="{{ k.precio }}" onChange="{{ ks.precio }}"></label>
-<button class="ad-link" style="align-self:flex-start" onClick="{{ suggest }}">Sugerir precio con 12% menos</button>
-<label class="ad-lbl">Color de fondo<select class="ad-in" value="{{ k.tono }}" onChange="{{ ks.tono }}"><option value="rosa">Rosa</option><option value="menta">Menta</option><option value="blanco">Blanco</option></select></label>
-<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><sc-if value="{{ k.hasFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ k.foto }}" alt="" style="width:80px;height:80px;border-radius:14px;object-fit:cover"></sc-if><button class="ad-btn2" onClick="{{ packFoto }}">{{ fotoLabel }}</button><sc-if value="{{ k.hasFoto }}" hint-placeholder-val="{{ false }}"><button class="ad-link ad-danger" onClick="{{ packFotoOff }}">Quitar foto</button></sc-if></div>
+<span class="pn-muted" style="font-size:13px">Por separado: {{ sumLabel }}</span>
+<label class="pn-lbl">Precio del pack (₲)<input class="pn-in" inputMode="numeric" value="{{ k.precio }}" onChange="{{ ks.precio }}"></label>
+<button class="pn-link" style="align-self:flex-start" onClick="{{ suggest }}">Sugerir precio con 12% menos</button>
+<label class="pn-lbl">Color de fondo<select class="pn-in" value="{{ k.tono }}" onChange="{{ ks.tono }}"><option value="rosa">Rosa</option><option value="menta">Menta</option><option value="blanco">Blanco</option></select></label>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><sc-if value="{{ k.hasFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ k.foto }}" alt="" style="width:80px;height:80px;border-radius:14px;object-fit:cover"></sc-if><button class="pn-btn2" onClick="{{ packFoto }}">{{ fotoLabel }}</button><sc-if value="{{ k.hasFoto }}" hint-placeholder-val="{{ false }}"><button class="pn-link pn-danger" onClick="{{ packFotoOff }}">Quitar foto</button></sc-if></div>
 </div>
-<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="ad-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn" style="flex:1;height:50px" onClick="{{ savePack }}" disabled="{{ saving }}">{{ saveLabel }}</button><sc-if value="{{ k.exists }}" hint-placeholder-val="{{ false }}"><button class="ad-btn2 ad-danger" style="height:50px" onClick="{{ delPack }}">Borrar</button></sc-if></div>
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" class="pn-card" style="background:#FBE3E8;font-size:14px">{{ err }}</div></sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pn-btn" style="flex:1;height:50px" onClick="{{ savePack }}" disabled="{{ saving }}">{{ saveLabel }}</button><sc-if value="{{ k.exists }}" hint-placeholder-val="{{ false }}"><button class="pn-btn2 pn-danger" style="height:50px" onClick="{{ delPack }}">Borrar</button></sc-if></div>
 </div>
 </div>
 </sc-if>
@@ -136,7 +136,7 @@ class Component extends DCLogic {
       hasPack: !!s.pack, k: { ...k, hasFoto: !!k.foto }, ks, packTitle: k.exists ? 'Editar pack' : 'Nuevo pack',
       prodChips: prods.map(p => { const on = (k.items || []).includes(p.id); return { key: p.id, label: p.marca + ' ' + p.nombre, bg: on ? '#2B1E2C' : '#FFFFFF', fg: on ? '#F6EFF0' : '#2B1E2C', border: on ? '#2B1E2C' : 'rgba(43,30,44,0.16)', go: () => this.setState(st => ({ pack: { ...st.pack, items: on ? st.pack.items.filter(i => i !== p.id) : [...st.pack.items, p.id] } })) }; }),
       sumLabel: fmt(sum), suggest: () => this.setState(st => ({ pack: { ...st.pack, precio: String(Math.round(sum * 0.88 / 1000) * 1000) } })),
-      fotoLabel: s.up ? 'Subiendo…' : (k.foto ? 'Cambiar foto' : 'Subir foto (opcional)'),
+      fotoLabel: s.up ? 'Subiendo…' : (k.foto ? 'Cambiar foto' : 'Subir foto (opcional, 1200 × 900 px)'),
       packFoto: async () => { this.setState({ up: true }); try { const u = await ALVE.admin.elegirFoto('packs'); if (u) this.setState(st => ({ pack: { ...st.pack, foto: u } })); } catch (e) { this.setState({ err: e.userMessage || 'No se pudo subir.' }); } this.setState({ up: false }); },
       packFotoOff: () => this.setState(st => ({ pack: { ...st.pack, foto: '' } })),
       savePack: () => this.savePack(), delPack: () => { if (confirm('¿Borrar el pack ' + k.nombre + '?')) this.run(() => ALVE.admin.borrarPack(k.id), 'Pack borrado', true); },
