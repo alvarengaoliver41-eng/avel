@@ -34,8 +34,8 @@
 <div class="pn-card" style="display:flex;flex-direction:column;gap:10px">
 <sc-if value="{{ d.hasNext }}" hint-placeholder-val="{{ true }}"><button class="pn-btn" style="height:50px" onClick="{{ d.next }}" disabled="{{ busy }}">{{ d.nextLabel }}</button></sc-if>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<sc-if value="{{ d.hasMsg }}" hint-placeholder-val="{{ true }}"><button class="pn-btn2" style="flex:1" onClick="{{ d.msg }}">{{ d.msgLabel }}</button></sc-if>
-<button class="pn-btn2" style="flex:1" onClick="{{ d.chat }}">Abrir chat</button>
+<sc-if value="{{ d.hasMsg }}" hint-placeholder-val="{{ true }}"><button class="pn-btn2" style="flex:1" onClick="{{ d.msg }}"><span style="display:flex;align-items:center;justify-content:center;gap:8px"><img src="/img/marcas/whatsapp.svg" alt="" width="18" height="18" style="flex:none;display:block">{{ d.msgLabel }}</span></button></sc-if>
+<button class="pn-btn2" style="flex:1" onClick="{{ d.chat }}"><span style="display:flex;align-items:center;justify-content:center;gap:8px"><img src="/img/marcas/whatsapp.svg" alt="" width="18" height="18" style="flex:none;display:block">Abrir chat</span></button>
 </div>
 <sc-if value="{{ d.canCancel }}" hint-placeholder-val="{{ true }}"><button class="pn-link pn-danger" style="align-self:flex-start" onClick="{{ d.cancel }}">Cancelar pedido (devuelve el stock)</button></sc-if>
 <sc-if value="{{ d.canBack }}" hint-placeholder-val="{{ false }}"><button class="pn-link" style="align-self:flex-start" onClick="{{ d.back }}">Volver a «{{ d.backLabel }}»</button></sc-if>

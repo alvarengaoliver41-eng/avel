@@ -20,7 +20,7 @@
 <div><h2 class="pn-h2">{{ sec.label }}</h2><sc-if value="{{ sec.hasHelp }}" hint-placeholder-val="{{ true }}"><p class="pn-muted" style="margin:6px 0 0;font-size:13px;line-height:1.5">{{ sec.help }}</p></sc-if></div>
 <sc-for list="{{ fields }}" as="f" hint-placeholder-count="4">
 <div style="display:flex;flex-direction:column;gap:6px">
-<sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><label class="pn-lbl">{{ f.label }}<input class="pn-in" value="{{ f.v }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}"></label></sc-if>
+<sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><label class="pn-lbl"><span style="display:flex;align-items:center;gap:8px;min-height:18px"><sc-if value="{{ f.hasIcon }}" hint-placeholder-val="{{ false }}"><img src="{{ f.icon }}" alt="" style="height:{{ f.iconH }};width:auto;display:block;flex:none"></sc-if>{{ f.label }}</span><input class="pn-in" value="{{ f.v }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}"></label></sc-if>
 <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><label class="pn-lbl">{{ f.label }}<textarea class="pn-in" value="{{ f.v }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}" style="min-height:{{ f.h }}"></textarea></label></sc-if>
 <sc-if value="{{ f.isToggle }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer"><input type="checkbox" checked="{{ f.on }}" onChange="{{ f.flip }}" style="width:20px;height:20px;accent-color:#2B1E2C">{{ f.label }}</label></sc-if>
 <sc-if value="{{ f.isChoice }}" hint-placeholder-val="{{ false }}"><span class="pn-lbl">{{ f.label }}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.go }}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font:inherit;font-size:14px;cursor:pointer">{{ o.label }}</button></sc-for></div></sc-if>
@@ -151,7 +151,8 @@ class Component extends DCLogic {
     const srcOpts = { prodId: prods.map(p => ({ key: p.id, v: p.id, label: p.marca + ' ' + p.nombre })), prodName: prods.map(p => ({ key: p.id, v: p.nombre, label: p.marca + ' ' + p.nombre })) };
     const fields = sec.f.map(f => {
       const v = d[f.k];
-      const base = { key: f.k, label: f.label, ph: f.ph || '', h: f.h || '88px', isText: f.t === 'text', isArea: f.t === 'area', isToggle: f.t === 'toggle', isChoice: f.t === 'choice', isProduct: f.t === 'product', isPhoto: f.t === 'photo', isList: f.t === 'list', hasHint: false, hint: '' };
+      const icon = f.k === 'whatsapp' ? '/img/marcas/whatsapp.svg' : f.k === 'instagram' ? '/img/marcas/instagram.svg' : f.k === 'bank' ? ALVE.bancoLogo(v) : '';
+      const base = { hasIcon: !!icon, icon, iconH: f.k === 'bank' ? '11px' : '18px', key: f.k, label: f.label, ph: f.ph || '', h: f.h || '88px', isText: f.t === 'text', isArea: f.t === 'area', isToggle: f.t === 'toggle', isChoice: f.t === 'choice', isProduct: f.t === 'product', isPhoto: f.t === 'photo', isList: f.t === 'list', hasHint: false, hint: '' };
       if (f.t === 'text' || f.t === 'area' || f.t === 'product') return { ...base, v: v == null ? '' : String(v), set: e => { const val = e.target.value; this.edit(x => { x[f.k] = val; }); } };
       if (f.t === 'toggle') return { ...base, on: v !== false, flip: () => this.edit(x => { x[f.k] = !(x[f.k] !== false); }) };
       if (f.t === 'choice') return { ...base, opts: f.opts.map(([ov, ol]) => chip(v === ov, ol, () => this.edit(x => { x[f.k] = ov; }))) };

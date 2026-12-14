@@ -17,7 +17,7 @@
 <div class="pn-row" style="flex-wrap:wrap">
 <span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ c.nombre }} · {{ c.tel }}</span><span class="pn-muted" style="font-size:13px">{{ c.resumen }}</span><span class="pn-muted" style="font-size:12px">{{ c.when }} · {{ c.etapa }}</span></span>
 <span style="font-size:15px;font-weight:600;white-space:nowrap">{{ c.total }}</span>
-<sc-if value="{{ c.isPend }}" hint-placeholder-val="{{ true }}"><button class="pn-btn" onClick="{{ c.send }}">Escribirle</button></sc-if>
+<sc-if value="{{ c.isPend }}" hint-placeholder-val="{{ true }}"><button class="pn-btn" onClick="{{ c.send }}"><span style="display:flex;align-items:center;justify-content:center;gap:8px"><img src="/img/marcas/whatsapp-blanco.svg" alt="" width="18" height="18" style="flex:none;display:block">Escribirle</span></button></sc-if>
 <sc-if value="{{ c.isSent }}" hint-placeholder-val="{{ false }}"><span class="pn-pill" style="background:#C9DDF2">Mensaje enviado</span><button class="pn-link" onClick="{{ c.resend }}">Reenviar</button></sc-if>
 <sc-if value="{{ c.isRec }}" hint-placeholder-val="{{ false }}"><span class="pn-pill" style="background:#A8D0C2">Compró · {{ c.pedido }}</span></sc-if>
 </div>

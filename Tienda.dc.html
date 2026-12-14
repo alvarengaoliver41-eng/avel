@@ -96,18 +96,18 @@
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:32px;flex:2 1 480px">
 <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;align-items:flex-start"><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-rosa-glow)">TIENDA</span><sc-for list="{{ footShop }}" as="f" hint-placeholder-count="4"><button onClick="{{ f.go }}" style="border:0;background:none;padding:0;color:var(--alve-leche-rosada);font-size:15px;cursor:pointer;text-align:left">{{ f.label }}</button></sc-for></div>
 <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;align-items:flex-start"><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-rosa-glow)">AYUDA</span><sc-for list="{{ footHelp }}" as="f" hint-placeholder-count="4"><button onClick="{{ f.go }}" style="border:0;background:none;padding:0;color:var(--alve-leche-rosada);font-size:15px;cursor:pointer;text-align:left">{{ f.label }}</button></sc-for></div>
-<div style="display:flex;flex-direction:column;gap:12px;font-size:15px;align-items:flex-start"><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-rosa-glow)">CONTACTO</span><sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><a href="{{ waLink }}" target="_blank" rel="noopener" style="color:var(--alve-leche-rosada);text-decoration:none">WhatsApp {{ waLabel }}</a></sc-if><sc-if value="{{ hasIg }}" hint-placeholder-val="{{ true }}"><a href="{{ igLink }}" target="_blank" rel="noopener" style="color:var(--alve-leche-rosada);text-decoration:none">{{ c.instagram }}</a></sc-if><span>Tienda 100% online</span><span>{{ c.horario }}</span></div>
+<div style="display:flex;flex-direction:column;gap:12px;font-size:15px;align-items:flex-start"><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-rosa-glow)">CONTACTO</span><sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><a href="{{ waLink }}" target="_blank" rel="noopener" style="color:var(--alve-leche-rosada);text-decoration:none;display:flex;align-items:center;gap:10px"><img src="/img/marcas/whatsapp.svg" alt="" width="20" height="20" style="flex:none;display:block"><span style="white-space:nowrap">{{ waLabel }}</span></a></sc-if><sc-if value="{{ hasIg }}" hint-placeholder-val="{{ true }}"><a href="{{ igLink }}" target="_blank" rel="noopener" style="color:var(--alve-leche-rosada);text-decoration:none;display:flex;align-items:center;gap:10px"><img src="/img/marcas/instagram.svg" alt="" width="20" height="20" style="flex:none;display:block">{{ c.instagram }}</a></sc-if><span>Tienda 100% online</span><span>{{ c.horario }}</span></div>
 </div>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(246,239,240,.2);font-size:13px">
-<div style="display:flex;flex-wrap:wrap;gap:8px"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(246,239,240,.3)">Transferencia bancaria</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="padding:6px 12px;border-radius:999px;border:1px solid rgba(246,239,240,.3)">Transferencia bancaria</span><sc-if value="{{ hasBankLogo }}" hint-placeholder-val="{{ true }}"><span style="height:30px;padding:0 14px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center"><sc-if value="{{ bankSud }}" hint-placeholder-val="{{ true }}"><img src="/img/marcas/sudameris.svg" alt="Sudameris" style="height:12px;width:auto;display:block"></sc-if><sc-if value="{{ bankCont }}" hint-placeholder-val="{{ false }}"><img src="/img/marcas/continental.jpg" alt="Banco Continental" style="height:12px;width:auto;display:block"></sc-if></span></sc-if></div>
 <span>{{ legal }}</span>
 </div>
 </div>
 </footer>
 </sc-if>
 <sc-if value="{{ checkoutChrome }}" hint-placeholder-val="{{ false }}">
-<div style="padding:40px 20px 48px;text-align:center;font-size:13px;color:var(--alve-gris-ciruela)">{{ helpLine }}</div>
+<div style="padding:40px 20px 48px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;text-align:center;font-size:13px;color:var(--alve-gris-ciruela)"><sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><img src="/img/marcas/whatsapp.svg" alt="" width="16" height="16" style="flex:none;display:block"></sc-if><sc-if value="{{ noWaHelp }}" hint-placeholder-val="{{ false }}"><img src="/img/marcas/instagram.svg" alt="" width="16" height="16" style="flex:none;display:block"></sc-if>{{ helpLine }}</div>
 </sc-if>
 </div>
 
@@ -173,7 +173,7 @@
 <div style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela);margin:28px 0 8px">COMPRÁ POR TU NECESIDAD</div>
 <sc-for list="{{ needItems }}" as="n" hint-placeholder-count="5"><button onClick="{{ n.go }}" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-family:var(--font-display);font-size:34px;font-weight:500;letter-spacing:-0.02em;padding:12px 0;border:0;border-bottom:1px solid var(--alve-linea);background:none;color:var(--alve-ciruela);cursor:pointer">{{ n.label }}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button></sc-for>
 <div style="display:flex;flex-direction:column;gap:4px;margin-top:24px;font-size:18px"><sc-for list="{{ menuLinks }}" as="m" hint-placeholder-count="4"><button onClick="{{ m.go }}" style="text-align:left;padding:10px 0;border:0;background:none;color:var(--alve-ciruela);font-size:18px;cursor:pointer">{{ m.label }}</button></sc-for></div>
-<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><div style="margin-top:auto;padding-top:32px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="secondary" dc-props="{{ wide }}" onClick="{{ openWa }}" hint-size="100%,52px">Escribinos por WhatsApp</x-import></div></sc-if>
+<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><div style="margin-top:auto;padding-top:32px"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="secondary" dc-props="{{ wide }}" onClick="{{ openWa }}" hint-size="100%,52px"><img src="/img/marcas/whatsapp.svg" alt="" width="20" height="20" style="flex:none;display:block">Escribinos por WhatsApp</x-import></div></sc-if>
 </div>
 </sc-if>
 
@@ -196,7 +196,7 @@
 <div role="dialog" aria-label="{{ info.title }}" style="position:relative;width:min(640px,100%);max-height:100%;box-sizing:border-box;background:var(--alve-leche-rosada);border-radius:28px;padding:clamp(20px,3cqw,36px);display:flex;flex-direction:column;gap:16px;overflow-y:auto">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h2 style="font-family:var(--font-display);font-weight:500;font-size:32px;letter-spacing:-0.02em;line-height:1.05;margin:0">{{ info.title }}</h2><button onClick="{{ closeInfo }}" aria-label="Cerrar" style="width:44px;height:44px;flex:none;margin:-8px -8px 0 0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--alve-ciruela)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
 <sc-for list="{{ info.blocks }}" as="b" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.6"><sc-if value="{{ b.hasQ }}" hint-placeholder-val="{{ false }}"><span style="font-weight:600">{{ b.q }}</span></sc-if><span style="color:var(--alve-gris-ciruela);white-space:pre-line">{{ b.a }}</span></div></sc-for>
-<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="secondary" onClick="{{ openWa }}" hint-size="260px,52px">Escribinos por WhatsApp</x-import></sc-if>
+<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" variant="secondary" onClick="{{ openWa }}" hint-size="260px,52px"><img src="/img/marcas/whatsapp.svg" alt="" width="20" height="20" style="flex:none;display:block">Escribinos por WhatsApp</x-import></sc-if>
 </div>
 </div>
 </sc-if>
@@ -380,6 +380,7 @@ class Component extends DCLogic {
     const openWa = () => ALVE.abrir(ALVE.wa(c.whatsapp, 'Hola alve, tengo una consulta.'));
     return {
       c, topbarOn: c.topbarOn !== false && !!c.topbarText,
+      hasBankLogo: !!ALVE.bancoLogo(c.bank), bankSud: ALVE.bancoLogo(c.bank).includes('sudameris'), bankCont: ALVE.bancoLogo(c.bank).includes('continental'),
       scrollerRef: this.scrollerRef, searchRef: this.searchRef,
       isMobile, isDesktop: !isMobile,
       loading: !D.loaded, loadError: D.loaded && !!D.error && !D.productos.length, errorText: D.error || '', retry: () => ALVE.cargarTienda(),
@@ -403,6 +404,7 @@ class Component extends DCLogic {
       hasWa, waLink: ALVE.wa(c.whatsapp), waLabel: ALVE.telLindo(c.whatsapp), openWa,
       hasIg: !!ig, igLink: 'https://instagram.com/' + ig,
       legal: ['© ' + new Date().getFullYear() + ' alve', c.razon, c.ruc ? 'RUC ' + c.ruc : ''].filter(Boolean).join(' · '),
+      noWaHelp: !hasWa,
       helpLine: hasWa ? '¿Dudas con tu compra? Escribinos por WhatsApp · ' + ALVE.telLindo(c.whatsapp) : '¿Dudas con tu compra? Escribinos por Instagram ' + (c.instagram || ''),
       openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false }),
       openSearch: () => { this.setState({ search: true, q: '', menu: false }); setTimeout(() => { const el = this.searchRef.current; if (el) el.focus(); }, 40); },

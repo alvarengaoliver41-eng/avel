@@ -24,6 +24,8 @@
   A.uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
 
   // ───────── constantes de la marca ─────────
+  // Logo del banco según el nombre cargado en «Tu tienda» (vacío si no lo tenemos).
+  A.bancoLogo = nombre => { const k = A.norm(nombre || ''); return k.includes('sudameris') ? '/img/marcas/sudameris.svg' : k.includes('continental') ? '/img/marcas/continental.jpg' : ''; };
   A.STEPS = ['Limpieza', 'Tónico', 'Sérum', 'Crema', 'Protector'];
   A.NEEDS = [['poros', 'Poros'], ['manchas', 'Manchas'], ['hidratacion', 'Hidratación'], ['acne', 'Acné'], ['glow', 'Glow']];
   A.needKey = label => { const n = A.norm(label); const f = A.NEEDS.find(([k, l]) => k === n || A.norm(l) === n); return f ? f[0] : n; };

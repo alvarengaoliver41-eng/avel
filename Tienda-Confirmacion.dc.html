@@ -21,7 +21,7 @@
 </div>
 
 <div style="display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;background:var(--alve-rosa-glow)">
-<span style="font-size:13px;font-weight:600;letter-spacing:.12em">1 · TRANSFERÍ EL TOTAL</span>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;letter-spacing:.12em">1 · TRANSFERÍ EL TOTAL</span><sc-if value="{{ hasBankLogo }}" hint-placeholder-val="{{ true }}"><span style="height:34px;padding:0 14px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center"><sc-if value="{{ bankSud }}" hint-placeholder-val="{{ true }}"><img src="/img/marcas/sudameris.svg" alt="Sudameris" style="height:13px;width:auto;display:block"></sc-if><sc-if value="{{ bankCont }}" hint-placeholder-val="{{ false }}"><img src="/img/marcas/continental.jpg" alt="Banco Continental" style="height:13px;width:auto;display:block"></sc-if></span></sc-if></div>
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font-size:15px">Monto exacto</span><span style="font-family:var(--font-display);font-size:34px;font-weight:500;letter-spacing:-0.02em">{{ total }}</span></div>
 <div style="display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:#FFFFFF">
 <sc-for list="{{ bank }}" as="b" hint-placeholder-count="5">
@@ -36,7 +36,7 @@
 <div style="display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;background:#FFFFFF">
 <span style="font-size:13px;font-weight:600;letter-spacing:.12em">2 · MANDANOS EL COMPROBANTE</span>
 <p style="margin:0;font-size:15px;line-height:1.55;color:var(--alve-gris-ciruela)">{{ note }}</p>
-<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" size="lg" dc-props="{{ wide }}" onClick="{{ sendWa }}" hint-size="100%,60px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>Enviar comprobante por WhatsApp</x-import></sc-if>
+<sc-if value="{{ hasWa }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" size="lg" dc-props="{{ wide }}" onClick="{{ sendWa }}" hint-size="100%,60px"><img src="/img/marcas/whatsapp-blanco.svg" alt="" width="22" height="22" style="flex:none;display:block">Enviar comprobante por WhatsApp</x-import></sc-if>
 <sc-if value="{{ noWa }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px">Guardá el número de pedido <b>{{ o.number }}</b>: te vamos a escribir al {{ o.phone }}.</p></sc-if>
 </div>
 
@@ -78,6 +78,7 @@ class Component extends DCLogic {
     const productos = (o.lines || []).map(l => l.qty + ' × ' + l.brand + ' ' + l.name).join(', ');
     const msg = ALVE.plantilla(cfg.msgNew || ALVE.DEF.msgNew, { nombre: (o.name || '').split(' ')[0], pedido: o.number, total: fmt(o.total || 0), productos });
     return {
+      hasBankLogo: !!ALVE.bancoLogo(cfg.bank), bankSud: ALVE.bancoLogo(cfg.bank).includes('sudameris'), bankCont: ALVE.bancoLogo(cfg.bank).includes('continental'),
       o, thanks: cfg.thanks || '¡Gracias por tu pedido!',
       lead: 'Ya lo registramos. Para que lo preparemos, transferí el total y mandanos el comprobante.',
       total: fmt(o.total || 0), subtotal: fmt(o.subtotal || 0), discount: fmt(o.discount || 0), hasDiscount: (o.discount || 0) > 0,
