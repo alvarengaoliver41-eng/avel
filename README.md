@@ -97,3 +97,12 @@ La IA solo funciona en la tienda publicada (en local no está `api/ia.js`): en l
 - **Portada de «Tu tienda»:** 1200 × 1200 px. **Tarjetas de necesidades y reseñas:** 800 × 800 px.
 
 Al subir una foto, el panel avisa si no tiene la forma correcta o si es muy chica.
+Además la achica sola a 1400 px como máximo y la pasa a WebP (`AD.prepararFoto` en `js/alve.js`):
+una foto de 2 MB queda en unos 30-100 KB y la tienda carga rápido. No subas fotos ya comprimidas a mano.
+
+## Velocidad
+
+- El catálogo queda guardado en el navegador (`localStorage`, hasta 3 días): desde la segunda visita
+  la tienda aparece al instante y se actualiza por detrás.
+- `Tienda.dc.html` precarga React, la sección de Inicio y la conexión a Supabase y a las fuentes.
+- Los logos de `_ds/alve/assets/` están achicados (700 px); los originales de 2280 px no hacen falta en la web.

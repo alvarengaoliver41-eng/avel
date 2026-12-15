@@ -82,9 +82,10 @@
   const ok = (r, fb) => { if (r.error) throw fail(r.error, fb); return r.data; };
 
   // ───────── catálogo público ─────────
-  const CACHE = 'alve-catalogo-v1';
+  // El catálogo queda guardado en el navegador: la próxima visita se ve al instante y se actualiza por detrás.
+  const CACHE = 'alve-catalogo-v2', CACHE_MAX = 3 * 24 * 3600 * 1000;
   A.data = { loaded: false, productos: [], packs: [], cfg: cfgMerge(null), error: null };
-  try { const c = JSON.parse(sessionStorage.getItem(CACHE) || 'null'); if (c) Object.assign(A.data, armar(c), { loaded: true }); } catch (e) { /* sin caché */ }
+  try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.raw && Date.now() - c.t < CACHE_MAX) Object.assign(A.data, armar(c.raw), { loaded: true }); } catch (e) { /* sin caché */ }
 
   function armarProducto(p) {
     return {
@@ -108,7 +109,10 @@
   }
   A.armarProducto = armarProducto;
 
-  A.cargarTienda = async function () {
+  // Si ya hay una carga en camino, se reusa (la página arranca dos veces al abrir).
+  let cargando = null;
+  A.cargarTienda = function () { return cargando || (cargando = cargarTienda().finally(() => { cargando = null; })); };
+  async function cargarTienda() {
     try {
       const [p, k, c] = await Promise.all([
         sb.from('productos').select('*').eq('activo', true).order('orden').order('created_at'),
@@ -116,7 +120,7 @@
         sb.from('config').select('valor').eq('clave', 'tienda').maybeSingle()
       ]);
       const raw = { productos: ok(p), packs: ok(k), cfg: (ok(c) || {}).valor || {} };
-      try { sessionStorage.setItem(CACHE, JSON.stringify(raw)); } catch (e) { /* lleno */ }
+      try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), raw })); } catch (e) { /* lleno o privado */ }
       Object.assign(A.data, armar(raw), { loaded: true, error: null });
     } catch (e) {
       A.data.error = e.userMessage || 'No se pudo cargar la tienda.';
@@ -124,7 +128,7 @@
     }
     emit();
     return A.data;
-  };
+  }
 
   // ───────── carrito (en este navegador) ─────────
   const CART = 'alve-carrito';
@@ -141,7 +145,8 @@
   A.obtenerCarrito = async id => { const r = await sb.rpc('obtener_carrito', { p_id: id }); return r.error ? [] : (r.data || []); };
   const SES = 'alve-sesion';
   A.sesion = () => { let s = ''; try { s = localStorage.getItem(SES) || ''; if (!s) { s = A.uuid(); localStorage.setItem(SES, s); } } catch (e) { s = A.uuid(); } return s; };
-  A.evento = tipo => { sb.rpc('registrar_evento', { p_tipo: tipo, p_sesion: A.sesion() }).then(() => {}, () => {}); };
+  const ultimoEvento = {};
+  A.evento = tipo => { const t = Date.now(); if (t - (ultimoEvento[tipo] || 0) < 3000) return; ultimoEvento[tipo] = t; sb.rpc('registrar_evento', { p_tipo: tipo, p_sesion: A.sesion() }).then(() => {}, () => {}); };
 
   // ───────── panel: sesión ─────────
   const DOM = '@alve.invalid';
@@ -369,25 +374,29 @@
 
   AD.subirFoto = async (file, carpeta) => {
     if (!file) return '';
+    file = await AD.prepararFoto(file);
     if (file.size > 5 * 1024 * 1024) throw fail({ message: '' }, 'La foto pesa más de 5 MB. Achicala y probá de nuevo.');
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
     const path = (carpeta || 'varios') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
     ok(await sb.storage.from('alve-fotos').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type }), 'No se pudo subir la foto.');
     return sb.storage.from('alve-fotos').getPublicUrl(path).data.publicUrl;
   };
-  // Foto pegada (captura o «Copiar imagen»): si pesa más de 5 MB o es enorme, la pasa a JPG de 2000 px como máximo.
+  // Toda foto que se sube se achica a 1400 px como máximo y se pasa a WebP (o JPG si el navegador no sabe),
+  // para que la tienda cargue rápido: una foto de 2 MB queda en unos 30-100 KB sin que se note.
   AD.prepararFoto = async file => {
-    if (!file || !/^image\//.test(file.type)) return file;
+    if (!file || !/^image\//.test(file.type) || /gif|svg/.test(file.type)) return file;
     const d = await medir(file);
-    if (!d || (file.size <= 5 * 1024 * 1024 && Math.max(d[0], d[1]) <= 3000)) return file;
-    const k = Math.min(1, 2000 / Math.max(d[0], d[1])), w = Math.round(d[0] * k), h = Math.round(d[1] * k);
+    if (!d || (file.size <= 250 * 1024 && Math.max(d[0], d[1]) <= 1400)) return file;
+    const k = Math.min(1, 1400 / Math.max(d[0], d[1])), w = Math.round(d[0] * k), h = Math.round(d[1] * k);
     const u = URL.createObjectURL(file), im = new Image();
     await new Promise((r, x) => { im.onload = r; im.onerror = x; im.src = u; });
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h);
     URL.revokeObjectURL(u);
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
-    return b ? new File([b], 'pegada.jpg', { type: 'image/jpeg' }) : file;
+    let b = await new Promise(r => c.toBlob(r, 'image/webp', 0.85));
+    if (!b || b.type !== 'image/webp') { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); }
+    if (!b || b.size >= file.size) return file;
+    return new File([b], 'foto.' + (b.type === 'image/webp' ? 'webp' : 'jpg'), { type: b.type });
   };
   AD.subirPegada = async (file, carpeta) => {
     const f = await AD.prepararFoto(file), aviso = await AD.avisoMedida(f, carpeta).catch(() => '');
@@ -442,7 +451,7 @@
   AD.guardarConfig = async cfg => {
     ok(await sb.from('config').upsert({ clave: 'tienda', valor: cfg, updated_at: new Date().toISOString() }), 'No se pudieron publicar los cambios.');
     AD.cache.cfg = cfgMerge(cfg);
-    try { sessionStorage.removeItem(CACHE); } catch (e) { /* nada */ }
+    try { localStorage.removeItem(CACHE); } catch (e) { /* nada */ }
     bump();
   };
 
