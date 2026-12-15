@@ -13,26 +13,27 @@
 </helmet>
 <div data-screen-label="01 Inicio" style="color:var(--alve-ciruela);font-family:var(--font-body);display:flex;flex-direction:column">
 
-<section style="width:100%;order:0;max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(24px,3cqw,56px) clamp(20px,5cqw,72px) 0;display:flex;flex-wrap:wrap;gap:clamp(28px,4cqw,72px);align-items:center">
-<div style="flex:1 1 340px;display:flex;flex-direction:column;gap:clamp(16px,1.8cqw,28px);align-items:flex-start">
-<span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">{{ c.heroEyebrow }}</span>
-<h1 style="font-family:var(--font-display);font-weight:500;font-size:clamp(44px,6.4cqw,100px);line-height:.98;letter-spacing:-0.03em;margin:0;text-wrap:balance">{{ c.heroTitle }}</h1>
-<p style="font-size:clamp(16px,1.35cqw,19px);line-height:1.55;color:var(--alve-gris-ciruela);max-width:470px;margin:0">{{ c.heroSub }}</p>
-<div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:420px;align-items:flex-start">
+<style>@media (max-width:640px){.hx-sec{padding:22px 20px 0!important;gap:26px!important}.hx-col{gap:14px!important}.hx-eye{display:inline-flex!important;align-items:center;gap:8px;font-size:10.5px!important;font-weight:600!important;letter-spacing:.18em!important;text-transform:uppercase}.hx-eye::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--alve-rosa-glow,#E79AB0);flex:none}.hx-h1{font-size:clamp(36px,10.6vw,44px)!important;line-height:.92!important;letter-spacing:-.04em!important}.hx-p{font-size:15px!important;line-height:1.42!important;max-width:34ch!important}.hx-cta{gap:12px!important;margin-top:4px}.hx-trust{flex-wrap:nowrap!important;gap:0 clamp(8px,3vw,12px)!important;font-size:clamp(11px,3.2vw,12px)!important;white-space:nowrap}.hx-long{display:none}.hx-card{left:10px!important;right:10px!important;bottom:10px!important;padding:12px 14px!important;border-radius:18px!important;gap:10px!important}.hx-card-name{font-size:14px!important;line-height:1.25}.hx-card-short{font-size:12px!important;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hx-card-badge{font-size:10px!important}.hx-card-price{font-size:15px!important}}</style>
+<section class="hx-sec" style="width:100%;order:0;max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(24px,3cqw,56px) clamp(20px,5cqw,72px) 0;display:flex;flex-wrap:wrap;gap:clamp(28px,4cqw,72px);align-items:center">
+<div class="hx-col" style="flex:1 1 340px;display:flex;flex-direction:column;gap:clamp(16px,1.8cqw,28px);align-items:flex-start">
+<span class="hx-eye" style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">{{ c.heroEyebrow }}</span>
+<h1 class="hx-h1" style="font-family:var(--font-display);font-weight:500;font-size:clamp(44px,6.4cqw,100px);line-height:.98;letter-spacing:-0.03em;margin:0;text-wrap:balance">{{ c.heroTitle }}</h1>
+<p class="hx-p" style="font-size:clamp(16px,1.35cqw,19px);line-height:1.55;color:var(--alve-gris-ciruela);max-width:470px;margin:0">{{ c.heroSub }}</p>
+<div class="hx-cta" style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:420px;align-items:flex-start">
 <x-import component-from-global-scope="AlveDesignSystem_137f6c.Button" size="lg" dc-props="{{ heroBtn }}" onClick="{{ heroOpen }}" hint-size="220px,60px">{{ c.heroCta }}</x-import>
-<div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--alve-gris-ciruela)">
+<div class="hx-trust" style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--alve-gris-ciruela)">
 <span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Originales</span>
 <span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B1E2C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>{{ c.horario }}</span>
-<span style="display:flex;align-items:center;gap:6px"><img src="/img/marcas/whatsapp.svg" alt="" width="16" height="16" style="flex:none;display:block">Ayuda por WhatsApp</span>
+<span style="display:flex;align-items:center;gap:6px"><img src="/img/marcas/whatsapp.svg" alt="" width="16" height="16" style="flex:none;display:block"><span><span class="hx-long">Ayuda por </span>WhatsApp</span></span>
 </div>
 </div>
 </div>
 <div style="flex:1 1 340px;position:relative;font-size:15px">
 <x-import component-from-global-scope="AlveDesignSystem_137f6c.PhotoSlot" aspect-ratio="1/1" tone="rosa" src="{{ heroPhoto }}" alt="{{ heroAlt }}" radius="28px" label="" hint-size="100%,400px"></x-import>
 <sc-if value="{{ hasHero }}" hint-placeholder-val="{{ true }}">
-<button onClick="{{ heroOpen }}" style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;background:var(--alve-blanco);border-radius:20px;border:0;text-align:left;cursor:pointer;color:var(--alve-ciruela)">
-<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;font-weight:600;letter-spacing:.16em">{{ c.heroBadge }}</span><span style="font-size:15px;font-weight:500">{{ hero.brand }} {{ hero.name }}</span><span style="font-size:13px;color:var(--alve-gris-ciruela)">{{ hero.short }}</span></div>
-<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><span style="font-size:16px;font-weight:600">{{ hero.price }}</span><span style="font-size:13px;color:var(--alve-gris-ciruela);text-decoration:line-through">{{ hero.was }}</span></div>
+<button class="hx-card" onClick="{{ heroOpen }}" style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;padding:14px 16px 14px 18px;background:var(--alve-blanco);border-radius:20px;border:0;text-align:left;cursor:pointer;color:var(--alve-ciruela)">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="hx-card-badge" style="font-size:11px;font-weight:600;letter-spacing:.16em">{{ c.heroBadge }}</span><span class="hx-card-name" style="font-size:15px;font-weight:500">{{ hero.brand }} {{ hero.name }}</span><span class="hx-card-short" style="font-size:13px;color:var(--alve-gris-ciruela)">{{ hero.short }}</span></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><span class="hx-card-price" style="font-size:16px;font-weight:600">{{ hero.price }}</span><span style="font-size:13px;color:var(--alve-gris-ciruela);text-decoration:line-through">{{ hero.was }}</span></div>
 </button>
 </sc-if>
 </div>
@@ -393,7 +394,7 @@ class Component extends DCLogic {
       c, sv, so, testTitle: !c.testTitle || /3 preguntas/.test(c.testTitle) ? 'Tu rutina ideal, armada con IA.' : c.testTitle,
       heroPhoto: c.heroPhoto || (hero && hero.foto) || '', heroAlt: hero ? hero.brand + ' ' + hero.name : '', hasHero: !!hero,
       wide: { style: { width: '100%' } },
-      heroBtn: this.props.isMobile ? { style: { width: '100%' } } : {},
+      heroBtn: this.props.isMobile ? { size: 'md', style: { width: '100%' } } : {},
       hero: hero ? { brand: hero.brand, name: hero.name, short: hero.short, price: fmt(hero.price || 0), was: hero.was ? fmt(hero.was) : '' } : {},
       heroOpen: () => hero ? onOpen(hero.id) : this.scrollTo(this.gridRef),
       needs: needs.map(n => ({ key: n.k, label: n.label, desc: n.desc, tone: n.tone, foto: n.foto, go: () => { this.setState({ need: n.k }); setTimeout(() => this.scrollTo(this.gridRef), 30); } })),
