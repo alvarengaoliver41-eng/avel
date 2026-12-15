@@ -159,7 +159,7 @@
       return u;
     },
     async login(usuario, pass) {
-      const email = usuario.includes('@') ? usuario.trim() : usuario.trim().toLowerCase() + DOM;
+      const email = usuario.includes('@') ? usuario.trim() : usuario.trim().toLowerCase().replace(/\s+/g, '.') + DOM;
       const r = await sb.auth.signInWithPassword({ email, password: pass });
       if (r.error) throw fail(r.error, 'No se pudo entrar.');
       return this._check(r.data.user);

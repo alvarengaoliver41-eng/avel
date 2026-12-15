@@ -40,7 +40,7 @@ catálogo, carrito, checkout con cupones, pedidos y un panel para manejar todo.
 | Carritos | Carritos abandonados para escribirles por WhatsApp. |
 | Tu tienda | Todos los textos, fotos, WhatsApp, datos bancarios, envíos, mensajes y políticas. También descarga una copia de seguridad. |
 
-El usuario del panel entra con usuario y contraseña (internamente `usuario@alve.invalid`
+El usuario del panel entra con usuario y contraseña (usuario `alex vera`; internamente `alex.vera@alve.invalid`, con los espacios convertidos en puntos,
 en Supabase Auth, y tiene que estar en la tabla `admins`). La contraseña se cambia
 desde el panel de Supabase → Authentication → Users.
 
