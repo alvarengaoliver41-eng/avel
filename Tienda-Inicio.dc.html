@@ -422,7 +422,7 @@ class Component extends DCLogic {
       goTest: () => this.scrollTo(this.testRef),
       needsRef: this.needsRef, gridRef: this.gridRef, testRef: this.testRef, packsRef: this.packsRef, trustRef: this.trustRef, reviewsRef: this.reviewsRef, mayoristaRef: this.mayoristaRef,
       rvPoints: (Array.isArray(c.resellerPoints) ? c.resellerPoints : []).filter(x => x && x.t).slice(0, 5).map((x, i) => ({ key: i, text: x.t })),
-      rvGo: () => ALVE.abrir(rvLink || rvWa), rvNote: rvLink ? 'Te lleva al grupo de revendedoras.' : 'Te respondemos por WhatsApp.',
+      rvGo: () => ALVE.abrir(rvLink || rvWa), rvNote: rvLink ? 'Te lleva al grupo mayorista.' : 'Te respondemos por WhatsApp.',
       gridEyebrow: s.need === 'all' ? 'TODA LA TIENDA' : s.need ? 'COMPRÁ POR TU NECESIDAD' : 'MÁS VENDIDOS',
       gridTitle: s.need === 'all' ? 'Todos los productos.' : s.need ? 'Para ' + needLabel.toLowerCase() + '.' : c.bestTitle,
       chips, grid: list.map(pv),

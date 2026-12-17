@@ -87,7 +87,7 @@ const S = [
       { k: 'n', t: 'text', label: 'Nombre (ej.: María G.)' }, { k: 'c', t: 'text', label: 'Ciudad' }, { k: 's', t: 'choice', label: 'Tipo de piel', opts: SKINS.map(x => [x, x]) },
       { k: 'p', t: 'select', label: 'Producto', src: 'prodName' }, { k: 't', t: 'area', label: 'Lo que dijo' }, { k: 'foto', t: 'photo', label: 'Foto (con su permiso; 800 × 800 px, cuadrada)' },
       { k: 'e', t: 'choice', label: 'Estado', opts: [['pub', 'Publicada'], ['pend', 'Pendiente'], ['oc', 'Oculta']] }] }] },
-  { id: 'revendedoras', label: 'Revendedoras', help: 'Sección del inicio para quien quiera revender (grupo mayorista). El botón abre el link del grupo si lo cargás; si no, te escribe por WhatsApp con el mensaje de abajo. Para ocultarla o moverla, usá «Orden de secciones».', f: [
+  { id: 'revendedoras', label: 'Reventa mayorista', help: 'Sección del inicio para quien quiera revender (grupo mayorista). El botón abre el link del grupo si lo cargás; si no, te escribe por WhatsApp con el mensaje de abajo. Para ocultarla o moverla, usá «Orden de secciones».', f: [
     { k: 'resellerEyebrow', t: 'text', label: 'Texto chico de arriba' }, { k: 'resellerTitle', t: 'text', label: 'Título' }, { k: 'resellerText', t: 'area', label: 'Texto' },
     { k: 'resellerPoints', t: 'list', label: 'Ventajas', add: 'Agregar ventaja', blank: () => ({ t: '' }), title: (it, i) => it.t || 'Ventaja ' + (i + 1), sub: [{ k: 't', t: 'text', label: 'Texto' }] },
     { k: 'resellerCta', t: 'text', label: 'Texto del botón' }, { k: 'resellerLink', t: 'text', label: 'Link del grupo de WhatsApp (opcional)', ph: 'https://chat.whatsapp.com/…' },

@@ -37,7 +37,7 @@
     topbarOn: true, topbarText: 'Productos 100% originales · de los únicos distribuidores autorizados',
     seoTitle: 'alve · Skincare coreano original en Paraguay', seoDesc: 'medicube y las marcas coreanas que amás, 100% originales, de los únicos distribuidores autorizados.', seoPhoto: '',
     heroEyebrow: 'SKINCARE COREANO · 100% ORIGINAL', heroTitle: 'Tu rutina coreana, ahora en Paraguay.', heroSub: 'Productos originales de medicube y las marcas que amás, explicados simple y con entrega en todo el país.', heroCta: 'Comprar ahora', heroProduct: '', heroBadge: 'EL MÁS PEDIDO', heroPhoto: '',
-    sections: [['Comprá por tu necesidad', 'on', 'needs'], ['Más vendidos', 'on', 'best'], ['Por qué alve', 'on', 'trust'], ['Test de piel', 'on', 'test'], ['Rutinas armadas', 'on', 'packs'], ['Reseñas reales', 'on', 'reviews'], ['Revendedoras', 'on', 'mayorista']].map(([t, vis, id]) => ({ t, vis, id })),
+    sections: [['Comprá por tu necesidad', 'on', 'needs'], ['Más vendidos', 'on', 'best'], ['Por qué alve', 'on', 'trust'], ['Test de piel', 'on', 'test'], ['Rutinas armadas', 'on', 'packs'], ['Reseñas reales', 'on', 'reviews'], ['Reventa mayorista', 'on', 'mayorista']].map(([t, vis, id]) => ({ t, vis, id })),
     needsTitle: '¿Qué querés mejorar?', needs: [['Poros', 'Más finos y limpios.'], ['Manchas', 'Tono más parejo.'], ['Hidratación', 'Piel jugosa, sin brillo.'], ['Acné', 'Menos granitos, más calma.'], ['Glow', 'Luz natural y firmeza.']].map(([t, d]) => ({ t, d, foto: '' })),
     bestTitle: 'Lo que más se llevan.', bestMode: 'Automático por ventas', best: [],
     testOn: true, testTitle: 'Tu rutina ideal, armada con IA.', testCta: 'Agregar rutina completa',
@@ -56,11 +56,11 @@
     msgSent: 'Hola {nombre}, tu pedido {pedido} ya salió. Te pasamos el seguimiento por acá.',
     msgCart: 'Hola {nombre}, soy de alve. Vi que dejaste {productos} en el carrito. ¿Te quedó alguna duda? Te lo guardamos acá: {link}',
     polCambios: '', polPriv: '', polTerms: '',
-    resellerEyebrow: 'REVENDEDORAS · GRUPO MAYORISTA', resellerTitle: 'Vendé alve en tu ciudad.',
+    resellerEyebrow: 'REVENTA · GRUPO MAYORISTA', resellerTitle: 'Vendé nuestros productos en tu ciudad.',
     resellerText: 'Sumate a nuestro grupo mayorista y revendé skincare coreano 100% original con precio especial.',
     resellerPoints: [['Precios mayoristas para revender.'], ['Productos originales, con lote y vencimiento visibles.'], ['Te ayudamos a elegir qué vender.']].map(([t]) => ({ t })),
-    resellerCta: 'Quiero ser revendedora', resellerLink: '',
-    resellerMsg: 'Hola alve, quiero ser revendedora. ¿Me pasan la info del grupo mayorista?'
+    resellerCta: 'Quiero revender', resellerLink: '',
+    resellerMsg: 'Hola, quiero revender sus productos. ¿Me pasan la info del grupo mayorista?'
   };
 
   const cfgMerge = raw => {
