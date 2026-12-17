@@ -185,6 +185,24 @@
 </div>
 </section>
 
+<section ref="{{ mayoristaRef }}" style="width:100%;display:{{ sv.mayorista }};order:{{ so.mayorista }};max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(72px,8cqw,128px) clamp(20px,5cqw,72px) 0">
+<div class="rv-card" style="position:relative;overflow:hidden;background:var(--alve-ciruela);color:var(--alve-leche-rosada);border-radius:32px;padding:clamp(28px,4.4cqw,72px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(28px,4cqw,72px);align-items:center">
+<div aria-hidden="true" style="position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(231,154,176,0.35),rgba(231,154,176,0) 70%);pointer-events:none"></div>
+<div style="position:relative;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+<span style="display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--alve-rosa-glow)"><span style="width:6px;height:6px;border-radius:50%;background:var(--alve-rosa-glow)"></span>{{ c.resellerEyebrow }}</span>
+<h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4.4cqw,64px);line-height:.98;letter-spacing:-0.035em;margin:0;text-wrap:balance">{{ c.resellerTitle }}</h2>
+<p style="font-size:clamp(15px,1.25cqw,18px);line-height:1.5;margin:0;max-width:440px;color:rgba(246,239,240,0.78)">{{ c.resellerText }}</p>
+</div>
+<div style="position:relative;display:flex;flex-direction:column;gap:20px">
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ rvPoints }}" as="r" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(246,239,240,0.07);border:1px solid rgba(246,239,240,0.12);font-size:15px;line-height:1.35"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:var(--alve-rosa-glow);color:var(--alve-ciruela);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ r.text }}</li></sc-for>
+</ul>
+<button onClick="{{ rvGo }}" style="height:56px;width:100%;border:0;border-radius:999px;background:var(--alve-leche-rosada);color:var(--alve-ciruela);font:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer">{{ c.resellerCta }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<span style="font-size:13px;color:rgba(246,239,240,0.6);text-align:center">{{ rvNote }}</span>
+</div>
+</div>
+</section>
+
 <section ref="{{ reviewsRef }}" style="width:100%;display:{{ sv.reviews }};order:{{ so.reviews }};max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(72px,8cqw,128px) clamp(20px,5cqw,72px) 0">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:clamp(20px,2.4cqw,36px)">
 <div><span style="font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--alve-gris-ciruela)">RESEÑAS REALES</span><h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(32px,3.6cqw,52px);line-height:1.02;letter-spacing:-0.025em;margin:8px 0 0">{{ c.revTitle }}</h2></div>
@@ -243,7 +261,7 @@ const TRUST_LINKS = [['Cómo verificar un original', 'original'], ['Cómo compra
 class Component extends DCLogic {
   state = { need: null, q: 0, a: {}, routineAdded: false, phase: 'quiz', ia: null, li: 0 };
   needsRef = React.createRef(); gridRef = React.createRef(); testRef = React.createRef();
-  packsRef = React.createRef(); trustRef = React.createRef(); reviewsRef = React.createRef();
+  packsRef = React.createRef(); trustRef = React.createRef(); reviewsRef = React.createRef(); mayoristaRef = React.createRef();
 
   componentDidMount() { this.handleFocus(this.props.focus, true); }
   componentDidUpdate(prev) { const a = prev.focus && prev.focus.n, b = this.props.focus && this.props.focus.n; if (b && a !== b) this.handleFocus(this.props.focus); }
@@ -251,7 +269,7 @@ class Component extends DCLogic {
     if (!f || (mount && Date.now() - f.n > 3000)) return;
     const id = f.id || '';
     if (id.startsWith('need:')) { this.setState({ need: id.slice(5) }); setTimeout(() => this.scrollTo(this.gridRef), 60); return; }
-    const ref = { needs: this.needsRef, best: this.gridRef, test: this.testRef, packs: this.packsRef, trust: this.trustRef, reviews: this.reviewsRef }[id];
+    const ref = { needs: this.needsRef, best: this.gridRef, test: this.testRef, packs: this.packsRef, trust: this.trustRef, reviews: this.reviewsRef, mayorista: this.mayoristaRef }[id];
     if (id === 'best') this.setState({ need: null });
     if (ref) setTimeout(() => this.scrollTo(ref), 60);
   }
@@ -341,13 +359,15 @@ class Component extends DCLogic {
     });
     const hero = byId(c.heroProduct) || sorted[0] || null;
     const reviews = (Array.isArray(c.reviews) ? c.reviews : []).filter(r => r && r.e === 'pub' && r.t);
-    const secIds = ['needs', 'best', 'trust', 'test', 'packs', 'reviews'];
+    const secIds = ['needs', 'best', 'trust', 'test', 'packs', 'reviews', 'mayorista'];
     const sv = {}, so = {};
     secIds.forEach((id, i) => { sv[id] = 'block'; so[id] = i + 1; });
     if (Array.isArray(c.sections)) c.sections.forEach((x, i) => { const id = x.id || secIds[i]; if (!id || !(id in sv)) return; so[id] = i + 1; sv[id] = x.vis === 'off' ? 'none' : 'block'; });
     if (c.testOn === false || P.length < 2) sv.test = 'none';
     if (!packs.length) sv.packs = 'none';
     if (!reviews.length) sv.reviews = 'none';
+    const rvLink = /^https?:\/\//.test((c.resellerLink || '').trim()) ? c.resellerLink.trim() : '', rvWa = ALVE.wa(c.whatsapp, c.resellerMsg);
+    if (!rvLink && !rvWa) sv.mayorista = 'none';
     if (!needs.length) sv.needs = 'none';
     const QS = [
       { title: '¿Cómo se siente tu piel a media tarde?', key: 'skin', options: SKINS },
@@ -400,7 +420,9 @@ class Component extends DCLogic {
       needs: needs.map(n => ({ key: n.k, label: n.label, desc: n.desc, tone: n.tone, foto: n.foto, go: () => { this.setState({ need: n.k }); setTimeout(() => this.scrollTo(this.gridRef), 30); } })),
       testVisible: sv.test !== 'none',
       goTest: () => this.scrollTo(this.testRef),
-      needsRef: this.needsRef, gridRef: this.gridRef, testRef: this.testRef, packsRef: this.packsRef, trustRef: this.trustRef, reviewsRef: this.reviewsRef,
+      needsRef: this.needsRef, gridRef: this.gridRef, testRef: this.testRef, packsRef: this.packsRef, trustRef: this.trustRef, reviewsRef: this.reviewsRef, mayoristaRef: this.mayoristaRef,
+      rvPoints: (Array.isArray(c.resellerPoints) ? c.resellerPoints : []).filter(x => x && x.t).slice(0, 5).map((x, i) => ({ key: i, text: x.t })),
+      rvGo: () => ALVE.abrir(rvLink || rvWa), rvNote: rvLink ? 'Te lleva al grupo de revendedoras.' : 'Te respondemos por WhatsApp.',
       gridEyebrow: s.need === 'all' ? 'TODA LA TIENDA' : s.need ? 'COMPRÁ POR TU NECESIDAD' : 'MÁS VENDIDOS',
       gridTitle: s.need === 'all' ? 'Todos los productos.' : s.need ? 'Para ' + needLabel.toLowerCase() + '.' : c.bestTitle,
       chips, grid: list.map(pv),

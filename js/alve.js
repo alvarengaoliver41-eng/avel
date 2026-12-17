@@ -37,7 +37,7 @@
     topbarOn: true, topbarText: 'Productos 100% originales · de los únicos distribuidores autorizados',
     seoTitle: 'alve · Skincare coreano original en Paraguay', seoDesc: 'medicube y las marcas coreanas que amás, 100% originales, de los únicos distribuidores autorizados.', seoPhoto: '',
     heroEyebrow: 'SKINCARE COREANO · 100% ORIGINAL', heroTitle: 'Tu rutina coreana, ahora en Paraguay.', heroSub: 'Productos originales de medicube y las marcas que amás, explicados simple y con entrega en todo el país.', heroCta: 'Comprar ahora', heroProduct: '', heroBadge: 'EL MÁS PEDIDO', heroPhoto: '',
-    sections: [['Comprá por tu necesidad', 'on', 'needs'], ['Más vendidos', 'on', 'best'], ['Por qué alve', 'on', 'trust'], ['Test de piel', 'on', 'test'], ['Rutinas armadas', 'on', 'packs'], ['Reseñas reales', 'on', 'reviews']].map(([t, vis, id]) => ({ t, vis, id })),
+    sections: [['Comprá por tu necesidad', 'on', 'needs'], ['Más vendidos', 'on', 'best'], ['Por qué alve', 'on', 'trust'], ['Test de piel', 'on', 'test'], ['Rutinas armadas', 'on', 'packs'], ['Reseñas reales', 'on', 'reviews'], ['Revendedoras', 'on', 'mayorista']].map(([t, vis, id]) => ({ t, vis, id })),
     needsTitle: '¿Qué querés mejorar?', needs: [['Poros', 'Más finos y limpios.'], ['Manchas', 'Tono más parejo.'], ['Hidratación', 'Piel jugosa, sin brillo.'], ['Acné', 'Menos granitos, más calma.'], ['Glow', 'Luz natural y firmeza.']].map(([t, d]) => ({ t, d, foto: '' })),
     bestTitle: 'Lo que más se llevan.', bestMode: 'Automático por ventas', best: [],
     testOn: true, testTitle: 'Tu rutina ideal, armada con IA.', testCta: 'Agregar rutina completa',
@@ -55,10 +55,20 @@
     msgConfirm: 'Hola {nombre}, te escribimos de alve por tu pedido {pedido} de {total}. ¿Nos pasás el comprobante de la transferencia cuando puedas?',
     msgSent: 'Hola {nombre}, tu pedido {pedido} ya salió. Te pasamos el seguimiento por acá.',
     msgCart: 'Hola {nombre}, soy de alve. Vi que dejaste {productos} en el carrito. ¿Te quedó alguna duda? Te lo guardamos acá: {link}',
-    polCambios: '', polPriv: '', polTerms: ''
+    polCambios: '', polPriv: '', polTerms: '',
+    resellerEyebrow: 'REVENDEDORAS · GRUPO MAYORISTA', resellerTitle: 'Vendé alve en tu ciudad.',
+    resellerText: 'Sumate a nuestro grupo mayorista y revendé skincare coreano 100% original con precio especial.',
+    resellerPoints: [['Precios mayoristas para revender.'], ['Productos originales, con lote y vencimiento visibles.'], ['Te ayudamos a elegir qué vender.']].map(([t]) => ({ t })),
+    resellerCta: 'Quiero ser revendedora', resellerLink: '',
+    resellerMsg: 'Hola alve, quiero ser revendedora. ¿Me pasan la info del grupo mayorista?'
   };
 
-  const cfgMerge = raw => { const c = { ...A.DEF }; Object.entries(raw || {}).forEach(([k, v]) => { if (v !== '' && v != null) c[k] = v; }); return c; };
+  const cfgMerge = raw => {
+    const c = { ...A.DEF }; Object.entries(raw || {}).forEach(([k, v]) => { if (v !== '' && v != null) c[k] = v; });
+    // Secciones nuevas del inicio que la configuración guardada todavía no tiene: van al final.
+    if (Array.isArray(c.sections)) { const ids = c.sections.map(x => x && x.id); A.DEF.sections.forEach(d => { if (!ids.includes(d.id)) c.sections = c.sections.concat({ ...d }); }); }
+    return c;
+  };
 
   // ───────── errores en español ─────────
   function fail(err, fallback) {

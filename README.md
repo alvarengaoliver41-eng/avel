@@ -38,7 +38,7 @@ catálogo, carrito, checkout con cupones, pedidos y un panel para manejar todo.
 | Clientas | Todas las que compraron, cuánto gastaron, tipo de piel y notas. |
 | Descuentos y packs | Cupones (% o monto, mínimo, vencimiento, límite) y packs. |
 | Carritos | Carritos abandonados para escribirles por WhatsApp. |
-| Tu tienda | Todos los textos, fotos, WhatsApp, datos bancarios, envíos, mensajes y políticas. También descarga una copia de seguridad. |
+| Tu tienda | Todos los textos, fotos, WhatsApp, datos bancarios, envíos, mensajes y políticas. También descarga una copia de seguridad. En «Revendedoras» se edita la sección del inicio para el grupo mayorista: el botón abre el link del grupo de WhatsApp si se carga, o escribe al WhatsApp de la tienda con un mensaje armado. |
 
 El usuario del panel entra con usuario y contraseña (usuario `alex vera`; internamente `alex.vera@alve.invalid`, con los espacios convertidos en puntos,
 en Supabase Auth, y tiene que estar en la tabla `admins`). La contraseña se cambia
